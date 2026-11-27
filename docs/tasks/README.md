@@ -13,7 +13,7 @@ Milestones: **M1 = Phase 1, Wed 2026-12-02 (week 11)** · **M2 = Phase 2, week 1
 | [T-003](closed/T-003-language-spec.md) | Language spec: tokens and grammar (HLD) | T-001 | 11-28 | Done |
 | [T-004](closed/T-004-lexer.md) | Lexer `src/lexer.l` | T-002, T-003 | 11-29 | Done |
 | [T-005](closed/T-005-parser.md) | Parser `src/parser.y` + driver | T-004 | 11-30 | Done |
-| [T-006](open/T-006-phase1-pack.md) | Phase 1 submission pack (`make dist`) | T-005 | 12-01 | Todo |
+| [T-006](closed/T-006-phase1-pack.md) | Phase 1 submission pack (`make dist`) | T-005 | 12-01 | Done (user: team names, tag) |
 
 ## Phase 2 (to be broken down after Phase 1)
 AST · symbol table (REQ-12) · semantic checks (REQ-20…29) · quadruples (REQ-13) · syntax error recovery (REQ-14) · document (REQ-32) · bonuses (constructors, type conversion, GUI).
