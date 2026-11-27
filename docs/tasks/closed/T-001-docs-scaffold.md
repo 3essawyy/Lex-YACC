@@ -1,6 +1,6 @@
 # T-001: Repo + docs scaffold, requirements, ADRs, task breakdown
 
-- **Status:** Todo
+- **Status:** Done
 - **Phase:** P1
 - **Requirements:** —
 - **Depends on:** —
