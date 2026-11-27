@@ -1,0 +1,5 @@
+// expect: syntax error at end of input (the function body is never closed)
+int f(int n) {
+    if (n > 0) {
+        return n;
+    }

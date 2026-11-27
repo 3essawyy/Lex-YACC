@@ -1,0 +1,3 @@
+// expect: lexical error at line 2 (unterminated string), then a syntax error at line 3
+string s = "no closing quote;
+int k = 0;

@@ -1,6 +1,6 @@
 # T-002: Toolchain (WSL flex/bison) + Makefile + build guide
 
-- **Status:** Done (pending first real build in T-005)
+- **Status:** Done (first real build in T-005 passed)
 - **Phase:** P1
 - **Requirements:** REQ-10, REQ-11
 - **Depends on:** T-001

@@ -1,0 +1,34 @@
+// REQ-06: functions: return types, parameters, default parameters, calls, recursion, print
+void hello() {
+    print("hello");
+    return;
+}
+
+int square(int n) {
+    return n * n;
+}
+
+float area(float w, float h = 1.0) {   // default parameter
+    return w * h;
+}
+
+int fact(int n) {                      // recursion
+    if (n <= 1) return 1;
+    return n * fact(n - 1);
+}
+
+bool between(int v, int lo = 0, int hi = 10) {
+    return v >= lo && v <= hi;
+}
+
+string greet(string who) {
+    return who;
+}
+
+hello();
+int s = square(4) + fact(5);
+float a1 = area(2.0, 3.0), a2 = area(2.0);
+bool b = between(5) && between(5, 1) && between(5, 1, 9);
+print(s, a1, "text", 'c', true);
+print();
+print(square(square(2)));

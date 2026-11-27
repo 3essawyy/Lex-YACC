@@ -1,0 +1,43 @@
+// REQ-04: if-then-else, while, do-while, repeat-until, for, switch, break, continue
+int i = 0, sum = 0;
+
+if (i == 0) sum = 1;                   // if without else, no braces
+if (i > 0) { sum = 2; } else { sum = 3; }
+if (i < 0) sum = -1;                   // else-if chain = else + nested if
+else if (i == 0) sum = 0;
+else sum = 1;
+if (i == 0) if (sum == 0) sum = 5; else sum = 6;   // dangling else: binds to the inner if
+
+while (i < 10) {
+    i++;
+    if (i % 2 == 0) continue;
+    sum += i;
+}
+
+do {
+    i--;
+} while (i > 0);
+
+repeat {
+    i += 2;
+    if (i > 100) break;
+} until (i >= 20);
+
+for (int k = 0; k < 5; k++) sum += k;  // declaration in the init part
+for (i = 0; i < 3; i = i + 1) { }      // expression init, empty body
+for (;;) { break; }                     // all three parts empty
+
+switch (sum) {
+    case 0: sum = 1; break;            // plain case body
+    case 1: { sum = 2; break; }        // braced case body
+    case 2:
+    case 3: sum = 4;                   // empty case falls through
+    default: sum = 0;
+}
+
+while (true) {
+    for (int j = 0; j < 3; j++) {
+        repeat { j++; } until (j > 1);
+    }
+    break;
+}

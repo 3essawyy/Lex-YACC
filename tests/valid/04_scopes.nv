@@ -1,0 +1,26 @@
+// REQ-05: block structure, nested scopes, declarations at the start of blocks (and later)
+int level = 0;
+
+{
+    int level = 1;                     // shadows the global
+    int inner = level + 1;
+    {
+        int level = 2;
+        float deep = 0.5;
+        inner = inner + level;
+        {
+            { }                        // empty nested block
+        }
+    }
+    inner++;
+    int late = inner;                  // declaration after statements (allowed)
+}
+
+int f(int n) {
+    int result = 0;
+    {
+        int n2 = n * n;
+        result = n2;
+    }
+    return result;
+}

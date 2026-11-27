@@ -1,0 +1,7 @@
+// expect: syntax error at line 7 (a member name must follow '.')
+class P {
+    int x;
+}
+
+P p = new P();
+p. = 3;
