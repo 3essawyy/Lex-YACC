@@ -6,6 +6,10 @@ The language specification: what the lexer and parser accept. Decisions behind i
 
 ## 1. Pipeline
 
+![Nova architecture](architecture.png)
+
+Source: [architecture.drawio](architecture.drawio). Simplified view:
+
 ```mermaid
 flowchart LR
   SRC[source file] --> LEX[lexer.l<br/>flex] -- tokens + values --> PAR[parser.y<br/>bison] --> OUT[Phase 1: parsed OK<br/>or line N: error]
