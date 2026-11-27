@@ -10,7 +10,7 @@ Milestones: **M1 = Phase 1, Wed 2026-12-02 (week 11)** · **M2 = Phase 2, week 1
 |---|---|---|---|---|
 | [T-001](closed/T-001-docs-scaffold.md) | Repo + docs scaffold, REQs, ADRs, task breakdown | — | 11-27 | Done |
 | [T-002](open/T-002-toolchain-makefile.md) | Toolchain (WSL flex/bison) + Makefile + build guide | T-001 | 11-28 | Done |
-| [T-003](open/T-003-language-spec.md) | Language spec: tokens and grammar (HLD) | T-001 | 11-28 | Todo |
+| [T-003](closed/T-003-language-spec.md) | Language spec: tokens and grammar (HLD) | T-001 | 11-28 | Done |
 | [T-004](open/T-004-lexer.md) | Lexer `src/lexer.l` | T-002, T-003 | 11-29 | Todo |
 | [T-005](open/T-005-parser.md) | Parser `src/parser.y` + driver | T-004 | 11-30 | Todo |
 | [T-006](open/T-006-phase1-pack.md) | Phase 1 submission pack (`make dist`) | T-005 | 12-01 | Todo |

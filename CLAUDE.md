@@ -36,6 +36,8 @@ Lex-YACC is the CMP(N)403 Languages and Compilers project (Cairo University, Fal
 - Line endings: LF in the repo (`.gitattributes`); the lexer must accept `\r` in input (TA tests are CRLF).
 - `docs/` is for us. The **submission** is source + build files + README (+ the report in Phase 2), built by `make dist`.
 - Never weaken a test to make it pass; fix the grammar and say why.
+- Design from the brief (REQs), not from the TA discussion tests; those are a sanity check only.
+- Claude: write files containing backslashes (`.l`, `.y`, C++, regex-heavy docs) with the Write/Edit tools, never via shell heredocs. The shell path collapsed `\\` to `\` and broke a lexer rule (S001).
 
 ## Deadlines
 - Phase 1 (lexer + parser): **Wed 2026-12-02** (week 11).
