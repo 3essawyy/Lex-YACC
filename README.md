@@ -24,6 +24,8 @@ The scanner and parser are generated as C and compiled as C++17.
 
 ## Build
 
+> **Requirements:** bison **≥ 3.6** and **g++** (C++17), not gcc. The old GnuWin32 tools from the course hints (bison 2.4, `bison --yacc`, `gcc y.tab.c lex.yy.c`) will **not** build this project. Use Option A, or Option B, which needs only g++.
+
 **Option A: Linux / WSL (regenerates the lexer and parser):**
 ```sh
 sudo apt install -y flex bison g++ make

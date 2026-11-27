@@ -13,7 +13,7 @@ The course hints use GnuWin32 flex 2.5.4 / bison 2.4 + gcc on Windows (old versi
 - Makefile with **relative paths only** (project path contains spaces).
 
 ## Consequences
-Teammates on Windows need WSL (or any Linux). Bison 3.8 gives `-Wcounterexamples` for debugging conflicts. Grader instructions in the README must say which versions we used.
+Teammates on Windows need WSL (or any Linux) to regenerate the scanner/parser. Fallback: the submission zip ships the generated sources in `generated/`, which build with plain g++ on Windows (checked with g++ 14.2, T-005/T-006). Minimum versions: bison ≥ 3.6 (`parse.error detailed`, `%empty`, `%precedence`); not buildable with the course's GnuWin32 bison 2.4. Bison 3.8 gives `-Wcounterexamples` for debugging conflicts. Grader instructions in the README must say which versions we used.
 
 ## Alternatives considered
 GnuWin32 (old, path issues); WinFlexBison + PowerShell script (no make); plain C (Phase 2 would need hand-written hash tables).
