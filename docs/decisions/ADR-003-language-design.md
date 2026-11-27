@@ -5,12 +5,12 @@
 - **Related:** REQ-01 … REQ-09, T-003
 
 ## Context
-The brief allows any language design. The TA discussion tests (SP26) are all C-style; failing a basic test costs marks ([TA-notes](../RefrenceDocs/TA-notes.md)).
+The brief allows any language design and lists the required constructs (REQ-01 … REQ-09). C/C++ syntax is familiar to the team and the TA, and has a well-known LALR(1) grammar. The SP26 TA discussion tests ([TA-notes](../RefrenceDocs/TA-notes.md)) are C-style too; they are a sanity check, not the spec.
 
 ## Decision
-Nova (`.nv`, any extension accepted) is C/C++-style so the TA tests parse unchanged:
+Nova (`.nv`, any extension accepted) is C/C++-style:
 - Types `int float bool char string void` + class names; `const` declarations; multi-declarators.
-- Declarations allowed **anywhere** in a block (test4), not only at the start; top level is a free mix of globals, functions, classes and statements (test5/6).
+- Declarations allowed **anywhere** in a block (C++ style, a superset of REQ-05); top level is a free mix of globals, functions, classes and statements (script-like; no required `main`).
 - if/else, while, do-while, for (decl init allowed), repeat-until, switch (case bodies braced or not), break, continue, return (with or without value), `print(...)`.
 - Full C operator set incl. compound assignment, `++/--`, bitwise, shifts. **No** ternary `?:`, **no** arrays.
 - Functions with default parameters.
