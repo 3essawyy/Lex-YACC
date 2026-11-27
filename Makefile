@@ -3,6 +3,7 @@
 #
 #   make            build ./nova
 #   make run F=tests/ta/test1.txt
+#   make dist       build dist/Nova-Phase1.zip (the hand-in)
 #   make clean
 
 BISON    ?= bison
@@ -15,7 +16,7 @@ TARGET   := nova
 GEN_PARSER := $(BUILD)/parser.tab.cpp $(BUILD)/parser.tab.hpp
 GEN_LEXER  := $(BUILD)/lex.yy.cpp
 
-.PHONY: all run clean
+.PHONY: all run dist clean
 
 all: $(TARGET)
 
@@ -39,5 +40,19 @@ $(TARGET): $(GEN_PARSER) $(GEN_LEXER) $(wildcard src/*.cpp) $(wildcard src/*.hpp
 run: $(TARGET)
 	./$(TARGET) $(F)
 
+# Submission zip: sources, Makefile, README, language spec, tests, plus the
+# generated parser/lexer so it also builds with only g++ (no flex/bison).
+DIST_NAME := Nova-Phase1
+DIST_DIR  := $(BUILD)/$(DIST_NAME)
+
+dist: $(TARGET)
+	rm -rf $(DIST_DIR) dist
+	mkdir -p $(DIST_DIR)/generated dist
+	cp -r src tests Makefile README.md $(DIST_DIR)/
+	cp docs/architecture/HLD.md $(DIST_DIR)/LANGUAGE.md
+	cp $(GEN_PARSER) $(GEN_LEXER) $(DIST_DIR)/generated/
+	cd $(BUILD) && python3 -m zipfile -c ../dist/$(DIST_NAME).zip $(DIST_NAME)
+	@echo "created dist/$(DIST_NAME).zip"
+
 clean:
-	rm -rf $(BUILD) $(TARGET)
+	rm -rf $(BUILD) $(TARGET) dist
