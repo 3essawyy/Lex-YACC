@@ -50,6 +50,7 @@ dist: $(TARGET)
 	mkdir -p $(DIST_DIR)/generated dist
 	cp -r src tests Makefile README.md $(DIST_DIR)/
 	cp docs/architecture/HLD.md $(DIST_DIR)/LANGUAGE.md
+	sed -i 's#(docs/architecture/HLD.md)#(LANGUAGE.md)#' $(DIST_DIR)/README.md
 	cp $(GEN_PARSER) $(GEN_LEXER) $(DIST_DIR)/generated/
 	cd $(BUILD) && python3 -m zipfile -c ../dist/$(DIST_NAME).zip $(DIST_NAME)
 	@echo "created dist/$(DIST_NAME).zip"
