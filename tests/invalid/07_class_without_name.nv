@@ -1,0 +1,4 @@
+// expect: syntax error at line 2 (class needs a name)
+class {
+    int x;
+}

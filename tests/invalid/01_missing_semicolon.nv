@@ -1,0 +1,6 @@
+// expect: syntax error at line 4 (the ';' missing at the end of line 3 is noticed at the next token)
+int main() {
+    int x = 5
+    x++;
+    return x;
+}

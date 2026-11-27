@@ -1,0 +1,69 @@
+/*
+ * A complete program mixing everything: a small inventory.
+ * Multi-line block comment.
+ */
+
+const int CAPACITY = 3;
+
+class Item {
+public:
+    string name;
+    int qty;
+    float price;
+    Item(string n, int q, float p) { name = n; qty = q; price = p; }
+    float total() { return qty * price; }
+}
+
+class Store {
+private:
+    int count;
+    float revenue;
+public:
+    Store() { count = 0; revenue = 0.0; }
+    bool add(Item it) {
+        if (count >= CAPACITY) return false;
+        count++;
+        return true;
+    }
+    void sell(Item it, int n = 1) {
+        if (n > it.qty) {
+            print("not enough", it.name);
+            return;
+        }
+        it.qty -= n;
+        revenue += n * it.price;
+    }
+    float getRevenue() { return revenue; }
+}
+
+float discount(float amount, int level = 1) {
+    switch (level) {
+        case 1: return amount * 0.9;
+        case 2: return amount * 0.8;
+        default: return amount;
+    }
+}
+
+int main() {
+    Store s = new Store();
+    Item apple = new Item("apple", 10, 1.25);
+    Item pear = new Item("pear", 4, 2.0);
+
+    s.add(apple);
+    s.add(pear);
+
+    for (int day = 1; day <= 3; day++) {
+        s.sell(apple, day);
+        if (day % 2 == 0) s.sell(pear);
+    }
+
+    int left = apple.qty + pear.qty;
+    repeat {
+        left--;
+    } until (left <= 0);
+
+    float r = discount(s.getRevenue(), 2);
+    bool rich = r > 10.0 && !(left < 0);
+    print("revenue", r, rich);
+    return 0;
+}

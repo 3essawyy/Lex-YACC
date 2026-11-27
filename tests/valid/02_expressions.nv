@@ -1,0 +1,25 @@
+// REQ-02 / REQ-03: arithmetic, relational, logical, bitwise expressions and assignment
+int x = 7, y = 3, z;
+float f = 2.5;
+bool p, q = true;
+
+z = x + y * 2 - (x - y) / 2 % 3;      // precedence: * / % before + -
+z = -x + +y - -z;                      // unary plus and minus
+f = f * 2.0 / (1.0 + f);
+
+p = x < y || x >= y && !q;             // && binds tighter than ||
+p = (x == y) != (y <= z);
+p = !(x > 0 && y > 0) || z != 0;
+
+z = x & y | x ^ y;                     // & before ^ before |
+z = ~x << 2 >> 1;
+z = (x & 1) == 0;
+
+z = x = y = 5;                         // assignment is right-associative
+x += 1; x -= 1; x *= 2; x /= 2; x %= 3;
+x &= 6; x |= 1; x ^= 3; x <<= 2; x >>= 1;
+
+x++; ++x; y--; --y;
+z = x++ + ++y;                         // postfix and prefix in one expression
+z = x-- - --y;
+z = ((x + y) * (x - y));               // nested parentheses

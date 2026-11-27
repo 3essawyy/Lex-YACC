@@ -2,7 +2,7 @@
 
 The language specification: what the lexer and parser accept. Decisions behind it: [ADR-003](../decisions/ADR-003-language-design.md) (language), [ADR-004](../decisions/ADR-004-ast-for-phase2.md) (AST later), [ADR-005](../decisions/ADR-005-zero-conflicts.md) (zero conflicts). Requirements: [REQ-requirements.md](../RefrenceDocs/REQ-requirements.md).
 
-> Status: grammar **validated** with bison 3.8.2 (0 conflicts) and a draft lexer on 2026-11-27 (T-003). `src/lexer.l` and `src/parser.y` must match this file; change both together.
+> Status: implemented in `src/lexer.l` and `src/parser.y` (T-004/T-005, 0 conflicts, all TCs pass). Change this file and `src/` together.
 
 ## 1. Pipeline
 
@@ -263,22 +263,22 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 ## 8. Phase 1 output and syntax errors
 
 - Success: `parsed OK`, exit code 0.
-- Lexical error: `line N: unexpected character 'c'` (scanning continues).
-- Syntax error: `line N: syntax error near 'tok'`, parsing stops, exit code 1. Bison detects an error at the first token that cannot continue a valid program, so a missing `;` at the end of line 2 is reported at the first token of line 3.
+- Lexical error: `line N: unexpected character 'c'`, `unterminated comment`, `unterminated string` (scanning continues; exit code 1).
+- Syntax error: `line N: syntax error, unexpected X, expecting Y (near 'tok')`, parsing stops, exit code 1. Bison detects an error at the first token that cannot continue a valid program, so a missing `;` at the end of line 2 is reported at the first token of line 3.
 - Error recovery (continuing after a syntax error, REQ-14) is Phase 2.
 
 ## 9. Requirement coverage
 
-| Requirement | Construct (section) | Own sample (T-005) |
+| Requirement | Construct (section) | Own sample |
 |---|---|---|
-| REQ-01 variables, constants | `var_decl`, `CONST` (4.1) | `tests/valid/` |
-| REQ-02 expressions | 4.5 | `tests/valid/` |
-| REQ-03 assignment | `assign_expr` (4.5) | `tests/valid/` |
-| REQ-04 if/while/repeat/for/switch | 4.4 (+ do-while) | `tests/valid/` |
-| REQ-05 nested scopes | `block` (4.4) | `tests/valid/` |
-| REQ-06 functions | `func_def`, default params (4.2) | `tests/valid/` |
-| REQ-07 classes, fields, methods | `class_decl` (4.3) | `tests/valid/` |
-| REQ-08 objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/` |
-| REQ-09 constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/` |
+| REQ-01 variables, constants | `var_decl`, `CONST` (4.1) | `tests/valid/01_declarations.nv` |
+| REQ-02 expressions | 4.5 | `tests/valid/02_expressions.nv` |
+| REQ-03 assignment | `assign_expr` (4.5) | `tests/valid/02_expressions.nv` |
+| REQ-04 if/while/repeat/for/switch | 4.4 (+ do-while) | `tests/valid/03_control_flow.nv` |
+| REQ-05 nested scopes | `block` (4.4) | `tests/valid/04_scopes.nv` |
+| REQ-06 functions | `func_def`, default params (4.2) | `tests/valid/05_functions.nv` |
+| REQ-07 classes, fields, methods | `class_decl` (4.3) | `tests/valid/06_classes.nv` |
+| REQ-08 objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/06_classes.nv` |
+| REQ-09 constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/06_classes.nv` |
 
 The TA discussion tests in `tests/ta/` are an extra sanity check (all 6 parse with the validated draft), not the spec.

@@ -1,0 +1,71 @@
+// REQ-07 / REQ-08 / REQ-09: classes, fields, methods, objects, member access, constructors
+class Point {
+    int x;
+    int y;
+
+    Point(int px, int py) {            // constructor (bonus)
+        x = px;
+        this.y = py;
+    }
+
+    int sum() { return x + y; }
+
+    void move(int dx, int dy = 0) {
+        this.x += dx;
+        y = y + dy;
+    }
+}
+
+class Account {
+private:                               // C++-style access sections
+    float balance;
+    const int ID = 7;
+public:
+    string owner;
+    Account(string who) { owner = who; balance = 0.0; }
+    void deposit(float amount) {
+        if (amount > 0.0) balance += amount;
+    }
+    float getBalance() { return balance; }
+}
+
+class Shape {
+    public string name;                // per-member access modifiers
+    private int sides;
+    public float area() { return 0.0; }
+}
+
+class Square : Shape {                 // single inheritance
+    float side;
+    public Square(float s) { side = s; name = "square"; }
+    public float area() { return side * side; }
+};                                     // trailing ; allowed
+
+class Empty { }
+
+class Line {
+    Point start;                       // object as a field
+    Point end;
+    Line(Point a, Point b) { start = a; end = b; }
+    int length() { return end.x - start.x; }
+}
+
+Point p;                               // declaration without initializer
+Point q = new Point(1, 2);             // instantiation with new
+Account acc = new Account("Sara");
+Square sq = new Square(2.5);
+Empty e = new Empty();
+
+p = new Point(3, 4);
+p.x = 10;                              // modify an attribute
+p.y = q.x + q.sum();                   // read an attribute, call a method
+p.move(1);
+p.move(1, 2);
+acc.deposit(100.5);
+float bal = acc.getBalance();
+print(acc.owner, sq.area(), sq.name);
+
+Line l = new Line(p, q);
+int len = l.start.x + l.end.sum();     // chained member access
+l.start.move(5);
+l.end.x++;

@@ -1,0 +1,3 @@
+// expect: syntax error at line 3 (no operand after '=')
+int y = 2;
+y = * 3;

@@ -1,0 +1,3 @@
+// expect: lexical error at line 3 (unexpected character '@'), then a syntax error at line 3
+int a = 1;
+a = a @ 2;

@@ -1,0 +1,3 @@
+// expect: syntax error at line 3 (Nova requires parentheses after new P)
+class P { int x; }
+P p = new P;

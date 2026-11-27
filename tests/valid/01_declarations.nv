@@ -1,0 +1,17 @@
+// REQ-01: variable and constant declarations, all types, literals
+int a;
+int b = 10, c, d = -3;
+float pi = 3.14159;
+float big = 6.02e23, small = 1.5E-3;
+bool ok = true, done = false;
+char letter = 'x', newline = '\n', quote = '\'';
+string name = "Nova", empty = "", escaped = "say \"hi\"\t!";
+const int MAX = 100;
+const float RATE = 0.5, HALF = RATE / 2.0;
+const string GREETING = "hello";
+
+int main() {
+    int local = MAX;
+    const char SEP = ',';
+    return local;
+}
