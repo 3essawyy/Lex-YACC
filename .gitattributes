@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.zip binary
+*.docx binary
+# TA test files are kept byte-for-byte (CRLF) so the lexer is tested on real input
+tests/ta/*.txt -text

@@ -1,0 +1,19 @@
+# build outputs
+/build/
+/dist/
+nova
+nova.exe
+*.o
+lex.yy.c
+*.tab.c
+*.tab.h
+*.output
+
+# reference archives (contents extracted into tests/ and docs/RefrenceDocs/)
+*.zip
+
+# editors / OS
+.vscode/
+*.swp
+~$*
+.env

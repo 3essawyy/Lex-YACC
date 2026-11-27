@@ -1,0 +1,7 @@
+float x=5.5;
+int y;
+//y=x;
+void func(float a,float p=9.5){
+    return;
+}
+func(9,y);
