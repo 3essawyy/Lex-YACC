@@ -14,7 +14,7 @@ Lex-YACC is the CMP(N)403 Languages and Compilers project (Cairo University, Fal
 **During:**
 - Commit on `main` directly (no task branches or PRs; ADR-001, S002). Commit messages: `T-NNN: imperative summary` (or `docs: ...` when no task).
 - PLANs only for big tasks (lighter process, ADR-001). Record decisions as ADRs.
-- Keep the language spec ([HLD.md](docs/architecture/HLD.md)) and `src/` in lock-step: a syntax change touches both in the same PR.
+- Keep the language spec ([HLD.md](docs/architecture/HLD.md)) and `src/` in lock-step: a syntax change touches both in the same commit.
 
 **End:** update the task table + task file, write `docs/sessions/YYYY-MM-DD-SNNN-slug.md`, commit on `main`. **Never push without the user's go-ahead.**
 
