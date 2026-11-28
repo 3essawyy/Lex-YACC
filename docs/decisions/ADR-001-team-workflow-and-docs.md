@@ -9,7 +9,7 @@ Team of 4. The user leads; Claude plans, implements and tests. ARCHP (CMPS301) p
 
 ## Decision
 - Same `docs/` layout and IDs as ARCHP, **lighter use**: PLANs only for big tasks; TCs = the files in `tests/` plus one index table.
-- One branch + PR per task, squash-merged by Claude. Pushing only with the user's go-ahead.
+- Commit on `main` directly (changed in S002; was one branch + PR per task). Pushing only with the user's go-ahead.
 - `docs/` is team-only. The submission (source, build files, README, Phase 2 report) is produced by `make dist`.
 - Component owners for the defense are recorded in `docs/modules/README.md` (TBD).
 

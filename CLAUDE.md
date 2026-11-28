@@ -12,18 +12,18 @@ Lex-YACC is the CMP(N)403 Languages and Compilers project (Cairo University, Fal
 **Start:** read the latest `docs/sessions/` log, then `docs/tasks/README.md` (status = source of truth), then the task file and the docs it touches.
 
 **During:**
-- One branch per task: `<type>/T-NNN-short-slug` (feat | fix | docs | chore | test). Commit messages: `T-NNN: imperative summary`.
+- Commit on `main` directly (no task branches or PRs; ADR-001, S002). Commit messages: `T-NNN: imperative summary` (or `docs: ...` when no task).
 - PLANs only for big tasks (lighter process, ADR-001). Record decisions as ADRs.
 - Keep the language spec ([HLD.md](docs/architecture/HLD.md)) and `src/` in lock-step: a syntax change touches both in the same PR.
 
-**End:** update the task table + task file, write `docs/sessions/YYYY-MM-DD-SNNN-slug.md`, open the PR and squash-merge. **Never push without the user's go-ahead.**
+**End:** update the task table + task file, write `docs/sessions/YYYY-MM-DD-SNNN-slug.md`, commit on `main`. **Never push without the user's go-ahead.**
 
 ## Definition of Done (lighter)
 - [ ] Code builds with `make` in WSL with **zero bison conflicts** (`%expect 0`)
 - [ ] Relevant files in `tests/` run as expected (see [TCs](docs/TCs/README.md))
 - [ ] HLD / module doc updated if behaviour changed; ADR if a decision was made
 - [ ] Task file has its **Explain it** section (defense prep)
-- [ ] Session log written; task moved to `closed/`; PR merged
+- [ ] Session log written; task moved to `closed/`; committed on `main`
 
 ## Conventions
 - IDs: `T-NNN` task, `PLAN-NNN` plan, `ADR-NNN` decision, `TC-NNN` test case, `REQ-NN` requirement, `SG-NNN` guide, `SNNN` session.
