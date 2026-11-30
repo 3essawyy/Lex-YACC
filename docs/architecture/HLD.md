@@ -113,6 +113,8 @@ Longest match wins (`<<=` before `<<` before `<`), and keyword rules come before
 
 Notation is bison's: `%empty` = ε, quoted chars are single-char tokens. Start symbol: `program`.
 
+The listings below omit the `error` productions used for recovery; those are listed in section 8.
+
 ### 4.1 Program, types, declarations
 
 ```yacc
@@ -140,8 +142,8 @@ param       : type_spec ID
 ### 4.3 Classes and objects
 
 ```yacc
-class_decl  : CLASS ID base_opt '{' member_list '}' ;
-base_opt    : %empty | ':' ID ;                                     /* single inheritance */
+class_decl  : CLASS ID '{' member_list '}'
+            | CLASS ID ':' ID '{' member_list '}' ;                 /* single inheritance */
 member_list : %empty | member_list member ;
 member      : access ':'                                            /* C++ section: public: */
             | access_opt var_decl                                   /* field(s) */
@@ -261,7 +263,7 @@ The grammar is deliberately permissive where a context-free rule cannot decide. 
 - Non-constant or duplicate `case` labels.
 - All REQ-20…REQ-27 checks (types, declarations, initialization, classes, members, arguments).
 
-Typing, scoping and object rules: [ADR-006](../decisions/ADR-006-semantic-rules.md).
+Typing, scoping and object rules: [ADR-006](../decisions/ADR-006-semantic-rules.md) (summarized in the report).
 
 ## 7. Not supported (by choice)
 

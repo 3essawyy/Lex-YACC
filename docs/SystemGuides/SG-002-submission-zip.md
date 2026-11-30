@@ -6,7 +6,16 @@ Inside WSL, from the repo root:
 python tools/make_report.py   # on Windows, only if the report .md changed
 make dist                     # -> dist/Nova-Phase2.zip
 ```
-Phase 1 is the git tag `phase1`; to rebuild its zip: `git checkout phase1 && make dist && git checkout main`.
+Phase 1 is the git tag `phase1`. Build its zip in a **separate worktree**: the old Makefile there deletes its whole `dist/` folder, which must not be the one holding the Phase 2 zip.
+```sh
+git worktree add -b phase1-submission ../Lex-YACC-phase1 phase1
+cd ../Lex-YACC-phase1
+# fill in the "Team:" line of README.md, then:
+git commit -am "Phase 1: team names"
+make dist                       # -> ../Lex-YACC-phase1/dist/Nova-Phase1.zip
+git tag -a phase1-submitted -m "Phase 1 as handed in"    # leave the phase1 tag where it is
+```
+Never run `git checkout phase1` followed by `make dist` or `make clean` in the main folder.
 
 ## What goes in
 

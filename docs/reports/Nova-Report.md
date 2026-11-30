@@ -42,6 +42,15 @@ Nova is a small C/C++-style language with classes. The compiler reads a source f
 
 A program is any mix of classes, functions and statements; the top-level statements are the program that runs.
 
+### Typing and scoping rules
+
+- Only widening is implicit: `char` to `int` to `float`. There are no casts.
+- `bool` does not mix with numbers; conditions must be `bool`.
+- `+` also joins strings; `%`, bitwise and shift operators need `int` or `char`.
+- Classes and functions may be used before their definition; variables must be declared first.
+- Each block opens a scope; inner names may shadow outer ones. There is no overloading.
+- Default parameter values must be constants and come last.
+
 ## 4. Tokens
 
 | Token | Lexeme | Description |
