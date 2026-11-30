@@ -3,6 +3,7 @@
 #
 #   make            build ./nova
 #   make run F=tests/ta/test1.txt
+#   make test       run every file in tests/
 #   make dist       build dist/Nova-Phase1.zip (the hand-in)
 #   make clean
 
@@ -16,7 +17,7 @@ TARGET   := nova
 GEN_PARSER := $(BUILD)/parser.tab.cpp $(BUILD)/parser.tab.hpp
 GEN_LEXER  := $(BUILD)/lex.yy.cpp
 
-.PHONY: all run dist clean
+.PHONY: all run test dist clean
 
 all: $(TARGET)
 
@@ -39,6 +40,9 @@ $(TARGET): $(GEN_PARSER) $(GEN_LEXER) $(wildcard src/*.cpp) $(wildcard src/*.hpp
 
 run: $(TARGET)
 	./$(TARGET) $(F)
+
+test: $(TARGET)
+	python3 tests/run_tests.py
 
 # Submission zip: sources, Makefile, README, language spec, tests, plus the
 # generated parser/lexer so it also builds with only g++ (no flex/bison).

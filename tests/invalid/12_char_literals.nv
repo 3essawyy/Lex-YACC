@@ -1,0 +1,6 @@
+// expect: lexical errors at lines 3 4 5 (empty, unterminated, more than one character), no extra syntax errors
+char ok = 'a';
+char e = '';
+char u = 'b;
+char m = 'xy';
+char n = '\n';

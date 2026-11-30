@@ -1,0 +1,12 @@
+// expect: syntax errors at lines 3 5 7 10 (the parser recovers and keeps going)
+int a = 1;
+a = * 2;
+int b = 2;
+if (a > ) { b = 1; }
+b++;
+while (b <) b--;
+class P {
+    int x;
+    int = 5;
+}
+print(a, b);

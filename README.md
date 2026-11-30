@@ -2,7 +2,14 @@
 
 Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall 2026.
 
-**Team:** *(names and IDs: TBD)*
+**Team:**
+
+| Name | ID | Phase 1 part (each member keeps the same language area in Phase 2) |
+|---|---|---|
+| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Lexer (`lexer.l`: tokens, literals, lexical errors), `--tokens`, driver and error collector (`main.cpp`, `diag.cpp`) |
+| Ahmed Sameh Salah Moselhi | 4230138 | Grammar: program, types, variables and constants, blocks and nested scopes, functions with default parameters |
+| Mohamed Reda Mohamed Osman | 1220142 | Grammar: control flow (if/else, while, do-while, repeat-until, for, switch, jumps, print), expression precedence, zero conflicts |
+| Mohamed Ashraf Mohamed Karamallah | 4230167 | Grammar: classes and objects (fields, methods, constructors, access, inheritance, `new`, `this`, `.`), syntax error recovery and messages |
 
 Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/architecture/HLD.md) (`docs/architecture/HLD.md` in the repository).
 
@@ -34,26 +41,47 @@ make                 # -> ./nova
 
 **Option B: only g++ (Windows or Linux, no flex/bison needed).** The submission zip includes the already-generated sources in `generated/`:
 ```sh
-g++ -std=c++17 -Igenerated -Isrc -o nova generated/parser.tab.cpp generated/lex.yy.cpp src/main.cpp
+g++ -std=c++17 -Igenerated -Isrc -o nova generated/parser.tab.cpp generated/lex.yy.cpp src/main.cpp src/diag.cpp
 ```
+On Windows add `-static` and use `-o nova.exe` (otherwise a different `libstdc++` DLL on the PATH can stop it from starting).
 
 ## Run
 
 ```sh
-./nova program.nv        # or: ./nova < program.nv
+./nova program.nv            # or: ./nova < program.nv
+./nova --tokens program.nv   # also print every token the lexer produces
 ```
 
 | Result | Output | Exit code |
 |---|---|---|
 | Program is valid | `parsed OK` | 0 |
-| Lexical error | `line N: unexpected character 'c'` / `unterminated comment` / `unterminated string` (scanning continues) | 1 |
-| Syntax error | `line N: syntax error, unexpected X, expecting Y (near 'tok')` (parsing stops) | 1 |
-| File can't be opened | system error message | 2 |
+| Lexical or syntax errors | every error, ordered by line, then `parsing failed: K error(s)` (on stderr) | 1 |
+| Bad usage / file can't be opened | usage or system error message | 2 |
+
+The parser **recovers** from syntax errors (bison `error` rules), so it reports every error in the file, not only the first. Messages:
+
+| Kind | Examples |
+|---|---|
+| Lexical | `unexpected character '@'` · `unterminated comment` · `unterminated string` · `empty char literal` · `unterminated char literal` · `char literal holds more than one character` · `integer literal out of range` |
+| Syntax | `unexpected X, expecting Y (near 'tok')` · `missing ';' at end of line (before 'tok')`, reported on the line where the `;` is missing |
 
 Example:
 ```text
-$ ./nova tests/invalid/01_missing_semicolon.nv
-line 4: syntax error, unexpected ID, expecting ';' (near 'x')
+$ ./nova tests/invalid/11_many_errors.nv
+line 3: syntax error: unexpected '*' (near '*')
+line 5: syntax error: unexpected ')' (near ')')
+line 7: syntax error: unexpected ')' (near ')')
+line 10: syntax error: unexpected '=', expecting identifier (near '=')
+parsing failed: 4 error(s)
+
+$ printf 'int x = 5;\n' | ./nova --tokens
+   1  int              int
+   1  identifier       x
+   1  '='              =
+   1  integer          5
+   1  ';'              ;
+   2  end of file
+parsed OK
 ```
 
 ## Example program
@@ -81,10 +109,10 @@ print("sum:", p.sum());
 | Folder | Contents | Expected |
 |---|---|---|
 | `tests/valid/` | One file per language feature group (declarations, expressions, control flow, scopes, functions, classes) and a full program | `parsed OK` |
-| `tests/invalid/` | Lexical and syntax errors; line 1 of each file states the expected error | the stated error and line |
+| `tests/invalid/` | Lexical and syntax errors; line 1 of each file states the expected error line(s) | the stated error line(s) |
 | `tests/ta/` | Discussion test cases from the course | `parsed OK` |
 
-Run them all: `for f in tests/*/*; do echo "$f"; ./nova "$f"; done`
+Run them all: `make test` (needs python3), or `for f in tests/*/*; do echo "$f"; ./nova "$f"; done`
 
 ## Layout
 
@@ -92,8 +120,9 @@ Run them all: `for f in tests/*/*; do echo "$f"; ./nova "$f"; done`
 |---|---|
 | `src/lexer.l` | Lexical analyzer (flex) |
 | `src/parser.y` | Syntax analyzer (bison) |
-| `src/main.cpp` | Driver: opens the file, runs the parser, reports the result |
+| `src/main.cpp` | Driver: reads the options and file, runs the parser, reports the result |
+| `src/diag.cpp` | Collects lexical and syntax errors and prints them ordered by line |
 | `generated/` | *(zip only)* bison/flex output, for building without flex/bison |
 | `tests/` | Sample programs |
-| `Makefile` | `make`, `make run F=file`, `make dist`, `make clean` |
+| `Makefile` | `make`, `make run F=file`, `make test`, `make dist`, `make clean` |
 | `docs/` | *(repository only)* team documentation: design decisions, tasks, guides |

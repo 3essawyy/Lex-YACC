@@ -1,46 +1,52 @@
 /*
  * parser.y - Nova syntax analyzer (bison).
  *
- * Phase 1: recognizes the whole language (no actions yet). Spec and the
- * reasoning behind each rule: docs/architecture/HLD.md section 4-5.
+ * Phase 1: recognizes the whole language (no actions yet) and recovers from
+ * syntax errors so that every error in a file is reported, not only the first.
+ * Spec and the reasoning behind each rule: docs/architecture/HLD.md section 4-5, 8.
  *
  * Phase 2 (ADR-004): rules get %type <node> and actions that build an AST.
  */
 
 %{
 #include <cstdio>
+#include <cstring>
+#include <string>
+
+#include "diag.hpp"
 
 int yylex(void);
 void yyerror(const char *msg);
 %}
 
-/* error messages name the unexpected token and what was expected */
-%define parse.error detailed
+/* We write the syntax error messages ourselves (yyreport_syntax_error at the
+ * end of this file): bison's "detailed" text plus a clear missing-';' case. */
+%define parse.error custom
+/* @n is the source position of the n-th symbol (lines set in lexer.l) */
+%locations
 
-/* Token values set by the lexer (Phase 2 will add AST node pointers here). */
+/* Token values set by the lexer: the source spelling of the token. */
 %union {
-    int    ival;
-    double fval;
-    char   cval;
-    char  *sval;
+    char *sval;
 }
 
+/* The quoted names are what error messages and --tokens print. */
+
 /* ---------- literals and identifiers ---------- */
-%token <ival> INT_LIT
-%token <fval> FLOAT_LIT
-%token <cval> CHAR_LIT
-%token <sval> STRING_LIT ID
+%token <sval> INT_LIT "integer" FLOAT_LIT "float literal" CHAR_LIT "char literal"
+%token <sval> STRING_LIT "string literal" ID "identifier"
 
 /* ---------- keywords ---------- */
-%token INT FLOAT BOOL CHAR STRING VOID CONST
-%token CLASS PUBLIC PRIVATE THIS NEW
-%token IF ELSE WHILE DO FOR REPEAT UNTIL SWITCH CASE DEFAULT
-%token BREAK CONTINUE RETURN PRINT TRUE FALSE
+%token INT "int" FLOAT "float" BOOL "bool" CHAR "char" STRING "string" VOID "void" CONST "const"
+%token CLASS "class" PUBLIC "public" PRIVATE "private" THIS "this" NEW "new"
+%token IF "if" ELSE "else" WHILE "while" DO "do" FOR "for" REPEAT "repeat" UNTIL "until"
+%token SWITCH "switch" CASE "case" DEFAULT "default"
+%token BREAK "break" CONTINUE "continue" RETURN "return" PRINT "print" TRUE "true" FALSE "false"
 
 /* ---------- multi-character operators ---------- */
-%token INC DEC EQ NE LE GE AND OR SHL SHR
-%token ADD_ASSIGN SUB_ASSIGN MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN
-%token AND_ASSIGN OR_ASSIGN XOR_ASSIGN SHL_ASSIGN SHR_ASSIGN
+%token INC "++" DEC "--" EQ "==" NE "!=" LE "<=" GE ">=" AND "&&" OR "||" SHL "<<" SHR ">>"
+%token ADD_ASSIGN "+=" SUB_ASSIGN "-=" MUL_ASSIGN "*=" DIV_ASSIGN "/=" MOD_ASSIGN "%="
+%token AND_ASSIGN "&=" OR_ASSIGN "|=" XOR_ASSIGN "^=" SHL_ASSIGN "<<=" SHR_ASSIGN ">>="
 
 /* Dangling else: an `if` without else (IFX) ranks below ELSE, so the parser
  * shifts `else` and attaches it to the nearest `if`. Operator precedence is
@@ -117,13 +123,13 @@ param
 
 /* ======================= classes ======================= */
 
+/* The base class is written out in a second rule (not an optional base_opt):
+ * with the `CLASS error` recovery rule, an empty base_opt would conflict. */
 class_decl
-    : CLASS ID base_opt '{' member_list '}'
-    ;
-
-base_opt
-    : %empty
-    | ':' ID                                /* single inheritance */
+    : CLASS ID '{' member_list '}'
+    | CLASS ID ':' ID '{' member_list '}'   /* single inheritance */
+    | CLASS error '{' member_list '}'       /* recovery: bad class header */
+                                            { yyerrok; }
     ;
 
 member_list
@@ -136,6 +142,8 @@ member
     | access_opt var_decl                   /* field(s) */
     | access_opt func_def                   /* method */
     | access_opt ctor_def                   /* constructor */
+    | error ';'                             /* recovery: bad member */
+                                            { yyerrok; }
     ;
 
 access
@@ -171,10 +179,18 @@ stmt
     | RETURN ';'
     | RETURN expr ';'
     | PRINT '(' args_opt ')' ';'
+    /* ---- error recovery: report, skip to a safe token, keep parsing ---- */
+    | error ';'                             { yyerrok; }
+    | IF '(' error ')' stmt %prec IFX       { yyerrok; }
+    | WHILE '(' error ')' stmt              { yyerrok; }
+    | FOR '(' error ')' stmt                { yyerrok; }
+    | SWITCH '(' error ')' block            { yyerrok; }
     ;
 
 block
     : '{' stmt_list '}'
+    | '{' stmt_list error '}'               /* recovery: junk before the closing brace */
+                                            { yyerrok; }
     ;
 
 stmt_list
@@ -324,3 +340,73 @@ arg_list
     ;
 
 %%
+
+/* ======================= tokens and syntax error messages ======================= */
+
+int raw_yylex(void);              /* the flex scanner (YY_DECL in lexer.l) */
+extern int yylineno;
+extern char *yytext;
+
+bool dumpTokens = false;          /* set by --tokens (main.cpp) */
+static int prevTokenLine = 1;     /* line of the token before the lookahead */
+static int curTokenLine = 1;      /* line of the lookahead token */
+static int prevToken = 0;         /* the token before the lookahead */
+static int curToken = 0;          /* the lookahead token */
+
+/* The parser reads every token through this wrapper. It remembers the line of
+ * the previous token (for the missing-';' message) and, with --tokens, prints
+ * the token stream: line, token name, source text. */
+int yylex(void) {
+    int token = raw_yylex();
+    prevTokenLine = curTokenLine;
+    curTokenLine = yylineno;
+    prevToken = curToken;
+    curToken = token;
+    if (dumpTokens)
+        std::printf("%4d  %-16s %s\n", curTokenLine,
+                    yysymbol_name(YYTRANSLATE(token)), token ? yytext : "");
+    return token;
+}
+
+/* Called by bison on each syntax error (parse.error custom). */
+static int yyreport_syntax_error(const yypcontext_t *ctx) {
+    yysymbol_kind_t lookahead = yypcontext_token(ctx);
+    yysymbol_kind_t expected[YYNTOKENS];
+    int count = yypcontext_expected_tokens(ctx, expected, YYNTOKENS);
+    if (count < 0) count = 0;
+
+    bool semicolonFits = false;
+    for (int i = 0; i < count; ++i)
+        if (expected[i] == YYTRANSLATE(';')) semicolonFits = true;
+    /* A ';' always fits where a statement may start (the empty statement),
+     * so only blame a missing ';' after a token that can end a statement. */
+    switch (prevToken) {
+        case 0: case ';': case '{': case '}': case ':': case ELSE: case DO: case REPEAT:
+            semicolonFits = false;
+    }
+
+    std::string where = lookahead == YYSYMBOL_YYEOF
+        ? std::string("end of input")
+        : std::string("'") + yytext + "'";
+
+    /* A ';' would have been accepted and the bad token starts a new line (or
+     * the file ends): the ';' is missing at the end of the previous token's
+     * line, so report it there instead of on the line of the next token. */
+    if (semicolonFits && (curTokenLine > prevTokenLine || lookahead == YYSYMBOL_YYEOF)) {
+        report(Diag::Syntax, prevTokenLine, "missing ';' at end of line (before " + where + ")");
+        return 0;
+    }
+
+    std::string msg = "unexpected ";
+    msg += lookahead == YYSYMBOL_YYEMPTY ? "token" : yysymbol_name(lookahead);
+    if (count > 0 && count <= 4) {        /* longer lists are noise, as in bison */
+        msg += ", expecting ";
+        for (int i = 0; i < count; ++i) {
+            if (i) msg += " or ";
+            msg += yysymbol_name(expected[i]);
+        }
+    }
+    msg += lookahead == YYSYMBOL_YYEOF ? " (at end of input)" : " (near " + where + ")";
+    report(Diag::Syntax, curTokenLine, msg);
+    return 0;
+}

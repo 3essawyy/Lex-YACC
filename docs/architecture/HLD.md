@@ -71,13 +71,13 @@ Keywords are reserved: they cannot be used as identifiers.
 | Token | Pattern | Value (`yylval`) | Examples |
 |---|---|---|---|
 | ID | `[A-Za-z_][A-Za-z0-9_]*` | `sval`: the name | `x`, `_tmp1`, `Point` |
-| INT_LIT | `[0-9]+` | `ival` | `0`, `42` |
-| FLOAT_LIT | `[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?` | `fval` (double) | `2.5`, `1.5e2` |
-| CHAR_LIT | `'` one char or one escape `\x` `'` | `cval` | `'A'`, `'\n'`, `'\''` |
+| INT_LIT | `[0-9]+`, at most 2147483647 | `sval`: the digits | `0`, `42` |
+| FLOAT_LIT | `[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?` or `[0-9]+[eE][+-]?[0-9]+` | `sval`: the spelling | `2.5`, `1.5e2`, `1e5` |
+| CHAR_LIT | `'` one char or one escape `\x` `'` | `sval`: raw text incl. quotes | `'A'`, `'\n'`, `'\''` |
 | STRING_LIT | `"` chars or escapes `"`, on one line | `sval`: raw text incl. quotes | `"foo"`, `"a\"b"` |
 | TRUE / FALSE | keywords | (none) | `true` |
 
-Not supported (by choice): hex/octal literals, `.5` or `5.` floats, multi-line strings. Escape sequences are kept raw in Phase 1; Phase 2 decodes them if needed.
+Not supported (by choice): hex/octal literals, `.5` or `5.` floats, multi-line strings. Every literal keeps its source spelling (escapes stay raw).
 
 ### 3.3 Operators and punctuation
 
@@ -103,8 +103,11 @@ Single-character tokens are returned as their own character code (bison style, e
 | Whitespace `[ \t\r\n]` | skipped. `\r` is included so Windows (CRLF) files work |
 | `// …` to end of line | skipped |
 | `/* … */` | skipped, may span lines (line counter keeps counting) |
-| Unterminated `/*` | `line N: unterminated comment` (N = line where it opened) |
-| Any other character | `line N: unexpected character 'c'`; the character is skipped and scanning continues |
+| Unterminated `/*` | `unterminated comment` (reported on the line where it opened) |
+| Unterminated `"…` | `unterminated string`; the rest of the line is skipped |
+| Bad char literal: `''`, `'a` (no closing quote), `'ab'` | `empty char literal` / `unterminated char literal` (stops before `;`) / `char literal holds more than one character`; passed on as a char literal so the parser adds no second error |
+| Integer above 2147483647 | `integer literal out of range` |
+| Any other character | `unexpected character 'c'`; the character is skipped and scanning continues |
 
 Longest match wins (`<<=` before `<<` before `<`), and keyword rules come before the ID rule, so `int` is INT but `integer` is ID.
 
@@ -139,8 +142,8 @@ param       : type_spec ID
 ### 4.3 Classes and objects
 
 ```yacc
-class_decl  : CLASS ID base_opt '{' member_list '}' ;
-base_opt    : %empty | ':' ID ;                                     /* single inheritance */
+class_decl  : CLASS ID '{' member_list '}'
+            | CLASS ID ':' ID '{' member_list '}' ;                 /* single inheritance */
 member_list : %empty | member_list member ;
 member      : access ':'                                            /* C++ section: public: */
             | access_opt var_decl                                   /* field(s) */
@@ -266,10 +269,25 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 
 ## 8. Phase 1 output and syntax errors
 
+`nova [--tokens] [file]`. Every error is collected and printed at the end on stderr, ordered by line, as `line N: lexical error: …` or `line N: syntax error: …`, followed by `parsing failed: K error(s)`.
+
 - Success: `parsed OK`, exit code 0.
-- Lexical error: `line N: unexpected character 'c'`, `unterminated comment`, `unterminated string` (scanning continues; exit code 1).
-- Syntax error: `line N: syntax error, unexpected X, expecting Y (near 'tok')`, parsing stops, exit code 1. Bison detects an error at the first token that cannot continue a valid program, so a missing `;` at the end of line 2 is reported at the first token of line 3.
-- Error recovery (continuing after a syntax error, REQ-14) is Phase 2.
+- Any lexical or syntax error: exit code 1. Exit code 2: bad usage or the file cannot be opened.
+- `--tokens` also prints the token stream on stdout, one token per line: line, token name, source text.
+- Syntax error text: `unexpected X, expecting Y (near 'tok')`. The expected list is shown only when it has at most 4 tokens (as bison's own messages do).
+- **Missing `;`.** Bison notices the error only at the next token, often on the next line. When a `;` would have been accepted there, the token before can end a statement (not `;` `{` `}` `:` `else` `do` `repeat`), and the bad token is on a later line or is the end of input, the message is `missing ';' at end of line (before 'tok')`, reported on the previous token's line.
+
+**Error recovery.** `error` productions let parsing continue after a syntax error, so all errors in a file are reported:
+
+| Rule | Resynchronizes at |
+|---|---|
+| `stmt : error ';'` | next `;` |
+| `block : '{' stmt_list error '}'` | closing `}` |
+| `member : error ';'` | next `;` |
+| `class_decl : CLASS error '{' member_list '}'` | class body |
+| `IF / WHILE / FOR / SWITCH '(' error ')'` | closing `)` |
+
+The grammar listings above omit these rules. `class_decl` spells out the base-class form as a second rule instead of an optional `base_opt`, because an empty `base_opt` conflicts with `CLASS error`. Still 0 conflicts.
 
 ## 9. Requirement coverage
 
@@ -284,5 +302,6 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 | REQ-07 classes, fields, methods | `class_decl` (4.3) | `tests/valid/06_classes.nv` |
 | REQ-08 objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/06_classes.nv` |
 | REQ-09 constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/06_classes.nv` |
+| REQ-10, REQ-11 lexer + parser errors | 3.4, 8 | `tests/invalid/` (11: recovery, 12: char literals, 13: missing `;`) |
 
 The TA discussion tests in `tests/ta/` are an extra sanity check (all 6 parse with the validated draft), not the spec.

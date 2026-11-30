@@ -13,10 +13,26 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
+#include "diag.hpp"
 #include "parser.tab.hpp"
 
-int lex_errors = 0;           /* lexical errors seen; main() fails if > 0 */
+/* The scanner is raw_yylex(). The parser calls yylex() (end of parser.y),
+ * which wraps it to remember token lines and to print tokens for --tokens. */
+#define YY_DECL int raw_yylex(void)
+
+/* every token remembers its line, for messages */
+#define YY_USER_ACTION yylloc.first_line = yylloc.last_line = yylineno;
+
 static int comment_line = 0;  /* line where the current block comment opened */
+
+/* a bad char literal is reported, then passed on as a valid one so the
+ * parser does not add a second, confusing error for the same mistake */
+static int bad_char(const std::string &message) {
+    report(Diag::Lexical, yylineno, message);
+    yylval.sval = strdup("'?'");
+    return CHAR_LIT;
+}
 %}
 
 DIGIT       [0-9]
@@ -24,7 +40,7 @@ LETTER      [A-Za-z_]
 ID          {LETTER}({LETTER}|{DIGIT})*
 INT_LIT     {DIGIT}+
 EXP         [eE][+-]?{DIGIT}+
-FLOAT_LIT   {DIGIT}+"."{DIGIT}+{EXP}?
+FLOAT_LIT   {DIGIT}+"."{DIGIT}+{EXP}?|{DIGIT}+{EXP}
 CHAR_LIT    '(\\.|[^\\'\n])'
 STRING_LIT  \"(\\.|[^\\"\n])*\"
 
@@ -40,8 +56,8 @@ STRING_LIT  \"(\\.|[^\\"\n])*\"
 <COMMENT>\n             ;
 <COMMENT>.              ;
 <COMMENT><<EOF>>        {
-                          fprintf(stderr, "line %d: unterminated comment\n", comment_line);
-                          lex_errors++;
+                          report(Diag::Lexical, comment_line, "unterminated comment");
+                          BEGIN(INITIAL);
                           return 0;
                         }
 [ \t\r\n]+              ;   /* \r so Windows (CRLF) files work */
@@ -77,13 +93,22 @@ STRING_LIT  \"(\\.|[^\\"\n])*\"
 "false"                 return FALSE;
 
  /* ---------- literals and identifiers ---------- */
-{FLOAT_LIT}             { yylval.fval = atof(yytext);   return FLOAT_LIT; }
-{INT_LIT}               { yylval.ival = atoi(yytext);   return INT_LIT; }
-{CHAR_LIT}              { yylval.cval = yytext[1];      return CHAR_LIT; }   /* raw: '\n' keeps the backslash */
+{FLOAT_LIT}             { yylval.sval = strdup(yytext); return FLOAT_LIT; }   /* 2.5, 1.5e2, 1e5 */
+{INT_LIT}               {
+                          if (strlen(yytext) > 10 || atoll(yytext) > 2147483647LL)
+                              report(Diag::Lexical, yylineno,
+                                     std::string("integer literal out of range: ") + yytext);
+                          yylval.sval = strdup(yytext);
+                          return INT_LIT;
+                        }
+{CHAR_LIT}              { yylval.sval = strdup(yytext); return CHAR_LIT; }   /* raw, quotes included */
+"''"                    { return bad_char("empty char literal"); }
+'(\\.|[^\\'\n])+'       { return bad_char(std::string("char literal holds more than one character: ") + yytext); }
+ /* no closing quote: stop before ';' so the statement still ends */
+'(\\.|[^\\'\n;])*       { return bad_char("unterminated char literal"); }
 {STRING_LIT}            { yylval.sval = strdup(yytext); return STRING_LIT; } /* raw, quotes included */
 \"(\\.|[^\\"\n])*       {
-                          fprintf(stderr, "line %d: unterminated string\n", yylineno);
-                          lex_errors++;
+                          report(Diag::Lexical, yylineno, "unterminated string");
                         }
 {ID}                    { yylval.sval = strdup(yytext); return ID; }
 
@@ -114,8 +139,8 @@ STRING_LIT  \"(\\.|[^\\"\n])*\"
 
  /* ---------- anything else is a lexical error; skip it and keep going ---------- */
 .                       {
-                          fprintf(stderr, "line %d: unexpected character '%s'\n", yylineno, yytext);
-                          lex_errors++;
+                          report(Diag::Lexical, yylineno,
+                                 std::string("unexpected character '") + yytext + "'");
                         }
 
 %%
