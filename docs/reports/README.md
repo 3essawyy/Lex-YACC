@@ -1,3 +1,6 @@
 # Reports
 
-Phase 2 document (REQ-32) goes here. Phase 1 needs no report (the brief's Phase I deliverable is the lex and yacc files).
+| File | What |
+|---|---|
+| [Nova-Report.md](Nova-Report.md) | Phase 2 document (REQ-32), the source |
+| [Nova-Report.docx](Nova-Report.docx) | The same, for hand-in; `make dist` ships it. Rebuild with `python tools/make_report.py` after editing the .md |

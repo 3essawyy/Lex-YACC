@@ -1,8 +1,8 @@
 # Nova: high-level design
 
-The language specification: what the lexer and parser accept. Decisions behind it: [ADR-003](../decisions/ADR-003-language-design.md) (language), [ADR-004](../decisions/ADR-004-ast-for-phase2.md) (AST later), [ADR-005](../decisions/ADR-005-zero-conflicts.md) (zero conflicts). Requirements: [REQ-requirements.md](../RefrenceDocs/REQ-requirements.md).
+The language specification: what the lexer and parser accept. Decisions behind it: [ADR-003](../decisions/ADR-003-language-design.md) (language), [ADR-004](../decisions/ADR-004-ast-for-phase2.md) (AST), [ADR-006](../decisions/ADR-006-semantic-rules.md) (semantic rules), [ADR-007](../decisions/ADR-007-quadruples.md) (quadruples), [ADR-005](../decisions/ADR-005-zero-conflicts.md) (zero conflicts). Requirements: [REQ-requirements.md](../RefrenceDocs/REQ-requirements.md).
 
-> Status: implemented in `src/lexer.l` and `src/parser.y` (T-004/T-005, 0 conflicts, all TCs pass). Change this file and `src/` together.
+> Status: implemented (Phase 1 and 2, 0 conflicts). Change this file and `src/` together.
 
 ## 1. Pipeline
 
@@ -12,8 +12,9 @@ Source: [architecture.drawio](architecture.drawio). Simplified view:
 
 ```mermaid
 flowchart LR
-  SRC[source file] --> LEX[lexer.l<br/>flex] -- tokens + values --> PAR[parser.y<br/>bison] --> OUT[Phase 1: parsed OK<br/>or line N: error]
-  PAR -. Phase 2 .-> AST[AST] --> SEM[symbol table +<br/>semantic checks] --> Q[quadruples]
+  SRC[source file] --> LEX[lexer.l] -- tokens --> PAR[parser.y] -- AST --> SEM[semantic.cpp<br/>+ symtab.cpp] -- checked AST --> Q[quads.cpp] --> OUT[quadruples]
+  SEM --> TAB[symbol table]
+  LEX & PAR & SEM -.-> ERR[diag.cpp: errors by line]
 ```
 
 ## 2. The language at a glance
@@ -71,13 +72,13 @@ Keywords are reserved: they cannot be used as identifiers.
 | Token | Pattern | Value (`yylval`) | Examples |
 |---|---|---|---|
 | ID | `[A-Za-z_][A-Za-z0-9_]*` | `sval`: the name | `x`, `_tmp1`, `Point` |
-| INT_LIT | `[0-9]+` | `ival` | `0`, `42` |
-| FLOAT_LIT | `[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?` | `fval` (double) | `2.5`, `1.5e2` |
-| CHAR_LIT | `'` one char or one escape `\x` `'` | `cval` | `'A'`, `'\n'`, `'\''` |
+| INT_LIT | `[0-9]+`, at most 2147483647 | `sval`: the digits | `0`, `42` |
+| FLOAT_LIT | `[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?` | `sval`: the spelling | `2.5`, `1.5e2` |
+| CHAR_LIT | `'` one char or one escape `\x` `'` | `sval`: raw text incl. quotes | `'A'`, `'\n'`, `'\''` |
 | STRING_LIT | `"` chars or escapes `"`, on one line | `sval`: raw text incl. quotes | `"foo"`, `"a\"b"` |
 | TRUE / FALSE | keywords | (none) | `true` |
 
-Not supported (by choice): hex/octal literals, `.5` or `5.` floats, multi-line strings. Escape sequences are kept raw in Phase 1; Phase 2 decodes them if needed.
+Not supported (by choice): hex/octal literals, `.5` or `5.` floats, multi-line strings. Literals keep their source spelling all the way into the quadruples.
 
 ### 3.3 Operators and punctuation
 
@@ -249,27 +250,38 @@ Same order as C, so `(i & 1) == 0` needs its parentheses exactly as in C.
 
 `%expect 0` in `parser.y` makes any new conflict fail the build.
 
-## 6. Accepted by the parser, rejected later (Phase 2 semantic checks)
+## 6. Accepted by the parser, rejected by the semantic pass
 
-The grammar is deliberately permissive where a context-free rule cannot decide; these become semantic errors in Phase 2:
+The grammar is deliberately permissive where a context-free rule cannot decide. The semantic pass rejects:
 
 - `void` variables or parameters; a constructor whose name differs from its class.
 - Assignment or `++`/`--` on something that is not assignable (`3 = x`, `f() = 1`).
-- `break`/`continue` outside a loop/switch; `return` value vs function type; `this` outside a method.
+- `break`/`continue` outside a loop/switch; a `return` that does not match the function; `this` outside a class.
 - Default parameters followed by non-default ones; `const` without an initializer.
 - Non-constant or duplicate `case` labels.
 - All REQ-20…REQ-27 checks (types, declarations, initialization, classes, members, arguments).
+
+Typing, scoping and object rules: [ADR-006](../decisions/ADR-006-semantic-rules.md).
 
 ## 7. Not supported (by choice)
 
 Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or classes, multiple inheritance, function prototypes, `Point p(1,2);` constructor syntax (use `new`), `new Point` without parentheses, `else if` as one keyword (`else if (…)` works as `else` + `if` statement).
 
-## 8. Phase 1 output and syntax errors
+## 8. Output and errors
 
-- Success: `parsed OK`, exit code 0.
-- Lexical error: `line N: unexpected character 'c'`, `unterminated comment`, `unterminated string` (scanning continues; exit code 1).
-- Syntax error: `line N: syntax error, unexpected X, expecting Y (near 'tok')`, parsing stops, exit code 1. Bison detects an error at the first token that cannot continue a valid program, so a missing `;` at the end of line 2 is reported at the first token of line 3.
-- Error recovery (continuing after a syntax error, REQ-14) is Phase 2.
+`nova [--symbols] [--quads] [file]` prints errors and warnings on stderr, ordered by line, and the symbol table and quadruples on stdout. Exit code 0 = compiled, 1 = errors, 2 = usage or file problem.
+
+**Syntax error recovery (REQ-14).** `error` productions let parsing continue:
+
+| Rule | Resynchronizes at |
+|---|---|
+| `stmt : error ';'` | next `;` |
+| `block : '{' stmt_list error '}'` | closing `}` |
+| `member : error ';'` | next `;` |
+| `class_decl : CLASS error '{' member_list '}'` | class body |
+| `IF / WHILE / FOR / SWITCH '(' error ')'` | closing `)` |
+
+With any lexical or syntax error the semantic pass is skipped. Bison detects an error at the first token that cannot continue a valid program, so a missing `;` is reported at the first token of the next line.
 
 ## 9. Requirement coverage
 
@@ -284,5 +296,8 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 | REQ-07 classes, fields, methods | `class_decl` (4.3) | `tests/valid/06_classes.nv` |
 | REQ-08 objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/06_classes.nv` |
 | REQ-09 constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/06_classes.nv` |
+| REQ-13, REQ-28 quadruples, conversions | [ADR-007](../decisions/ADR-007-quadruples.md) | `tests/run/` |
+| REQ-14 syntax error handler | 8 | `tests/invalid/11_many_errors.nv` |
+| REQ-12, REQ-20…27, REQ-29 symbol table and checks | [ADR-006](../decisions/ADR-006-semantic-rules.md) | `tests/semantic/` |
 
 The TA discussion tests in `tests/ta/` are an extra sanity check (all 6 parse with the validated draft), not the spec.

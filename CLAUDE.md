@@ -20,7 +20,7 @@ Lex-YACC is the CMP(N)403 Languages and Compilers project (Cairo University, Fal
 
 ## Definition of Done (lighter)
 - [ ] Code builds with `make` in WSL with **zero bison conflicts** (`%expect 0`)
-- [ ] Relevant files in `tests/` run as expected (see [TCs](docs/TCs/README.md))
+- [ ] `make test` passes (see [TCs](docs/TCs/README.md)); after codegen changes also `python3 tools/difftest.py`
 - [ ] HLD / module doc updated if behaviour changed; ADR if a decision was made
 - [ ] Task file has its **Explain it** section (defense prep)
 - [ ] Session log written; task moved to `closed/`; committed on `main`

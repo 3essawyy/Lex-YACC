@@ -4,9 +4,10 @@ Owners prepare to defend their part at the discussion (TBD, assign when the team
 
 | Module | Files | Phase | Owner |
 |---|---|---|---|
-| lexer | `src/lexer.l` ([T-004](../tasks/closed/T-004-lexer.md)) | 1 | TBD |
-| parser | `src/parser.y`, `src/main.cpp` ([T-005](../tasks/closed/T-005-parser.md)) | 1 | TBD |
-| ast | `src/ast.*` | 2 | TBD |
-| symbol table + semantic checks | `src/symtab.*`, `src/semantic.*` | 2 | TBD |
-| quadruples | `src/quads.*` | 2 | TBD |
-| document | `docs/reports/` | 2 | TBD |
+| lexer | `src/lexer.l` | 1 | TBD |
+| parser + AST + error recovery | `src/parser.y`, `src/ast.*` | 1, 2 | TBD |
+| symbol table + semantic checks | `src/symtab.*`, `src/semantic.*`, `src/types.hpp` | 2 | TBD |
+| quadruples + driver | `src/quads.*`, `src/main.cpp`, `src/diag.*` | 2 | TBD |
+| tests, GUI, document | `tests/`, `tools/`, `gui/`, `docs/reports/` | 2 | TBD |
+
+Each task file under [tasks/closed/](../tasks/closed/) has an **Explain it** section for the defense.

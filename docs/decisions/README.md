@@ -9,3 +9,6 @@ Never edit a decision away; mark it `Superseded by ADR-NNN`. Template: [_TEMPLAT
 | [ADR-003](ADR-003-language-design.md) | Language design: Nova, a C/C++-style language | Accepted |
 | [ADR-004](ADR-004-ast-for-phase2.md) | Phase 2 builds an AST; Phase 1 only types the tokens | Accepted |
 | [ADR-005](ADR-005-zero-conflicts.md) | Grammar must have zero conflicts | Accepted |
+| [ADR-006](ADR-006-semantic-rules.md) | Semantic rules | Accepted (review) |
+| [ADR-007](ADR-007-quadruples.md) | Quadruple format and verification | Accepted (review) |
+| [ADR-008](ADR-008-gui.md) | Tkinter GUI | Accepted (review) |

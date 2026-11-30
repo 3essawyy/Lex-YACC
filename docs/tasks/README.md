@@ -17,5 +17,16 @@ Milestones: **M1 = Phase 1, Wed 2026-12-02 (week 11)** · **M2 = Phase 2, week 1
 
 Phase 1 checkpoint: git tag `phase1`.
 
-## Phase 2 (to be broken down after Phase 1)
-AST · symbol table (REQ-12) · semantic checks (REQ-20…29) · quadruples (REQ-13) · syntax error recovery (REQ-14) · document (REQ-32) · bonuses (constructors, type conversion, GUI).
+## Phase 2
+
+| ID | Title | Depends on | Target | Status |
+|---|---|---|---|---|
+| [T-007](closed/T-007-ast-error-recovery.md) | Syntax tree + syntax error recovery | T-005 | week 14 | Done |
+| [T-008](closed/T-008-symbol-table.md) | Symbol table | T-007 | week 14 | Done |
+| [T-009](closed/T-009-semantic-analyzer.md) | Semantic analyzer | T-008 | week 14 | Done |
+| [T-010](closed/T-010-quadruples.md) | Quadruple generation + driver output | T-009 | week 14 | Done |
+| [T-011](closed/T-011-tests.md) | Tests and verification tools | T-010 | week 14 | Done |
+| [T-012](closed/T-012-gui.md) | GUI (bonus) | T-010 | week 14 | Done |
+| [T-013](closed/T-013-report-pack.md) | Document + submission zip | T-011, T-012 | week 14 | Done |
+
+Open for the team: names/IDs, module owners, review ADR-006 … ADR-008, tag `phase2` after submitting.
