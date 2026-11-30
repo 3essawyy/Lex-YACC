@@ -29,6 +29,6 @@ Phase 1 checkpoint: git tag `phase1`.
 | [T-012](closed/T-012-gui.md) | GUI (bonus) | T-010 | week 14 | Done |
 | [T-013](closed/T-013-report-pack.md) | Document + submission zip | T-011, T-012 | week 14 | Done |
 
-Phase 1 hand-in: branch `phase1-submission` (S004), zip built; tag `phase1-submitted` after submitting.
+Phase 1 hand-in: branch `phase1-submission` (S004), zip built and verified; the user submits and tags `phase1-submitted`.
 
-Open for the team: confirm the work split ([modules](../modules/README.md)), review ADR-006 … ADR-008, tag `phase2` after submitting.
+Open for the team: review your slice (README "Teammates: start here", [modules](../modules/README.md)), review ADR-006 … ADR-008. Tag `phase2` after submitting Phase 2.

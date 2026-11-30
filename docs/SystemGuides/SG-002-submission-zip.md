@@ -6,14 +6,12 @@ Inside WSL, from the repo root:
 python tools/make_report.py   # on Windows, only if the report .md changed
 make dist                     # -> dist/Nova-Phase2.zip
 ```
-Phase 1 is the git tag `phase1`. Build its zip in a **separate worktree**: the old Makefile there deletes its whole `dist/` folder, which must not be the one holding the Phase 2 zip.
+Phase 1 is the branch `phase1-submission` (from tag `phase1`, finalized in S004), checked out in the worktree `../Lex-YACC-phase1`. Build its zip there, never in the main folder: the Phase 1 Makefile deletes its whole `dist/` folder.
 ```sh
-git worktree add -b phase1-submission ../Lex-YACC-phase1 phase1
-cd ../Lex-YACC-phase1
-# fill in the "Team:" line of README.md, then:
-git commit -am "Phase 1: team names"
-make dist                       # -> ../Lex-YACC-phase1/dist/Nova-Phase1.zip
-git tag -a phase1-submitted -m "Phase 1 as handed in"    # leave the phase1 tag where it is
+cd ../Lex-YACC-phase1            # recreate if missing: git worktree add ../Lex-YACC-phase1 phase1-submission
+make dist                        # -> ../Lex-YACC-phase1/dist/Nova-Phase1.zip
+# after handing it in:
+git tag -a phase1-submitted -m "Phase 1 as handed in" && git push origin phase1-submitted
 ```
 Never run `git checkout phase1` followed by `make dist` or `make clean` in the main folder.
 
@@ -25,11 +23,11 @@ Never run `git checkout phase1` followed by `make dist` or `make clean` in the m
 | `generated/` | `build/` | bison/flex output, so the grader can build with only g++ |
 | `Nova-Report.docx` | `docs/reports/` | the required document |
 | `gui/`, `tools/quadvm.py` | same | GUI; the test runner needs the VM |
-| `Makefile`, `README.md`, `LANGUAGE.md`, `architecture.png` | root and `docs/` | build and run instructions, language spec |
+| `Makefile`, `README.md`, `LANGUAGE.md`, `architecture.png` | root and `docs/` | build and run instructions, language spec. `make dist` removes the README's teammates section (between the `team-start`/`team-end` markers) |
 | `tests/` | `tests/` | sample programs |
 
 ## Before handing in
-1. Fill in team names/IDs in `README.md` and `docs/reports/Nova-Report.md`, rebuild the report, commit.
+1. Team names/IDs are in `README.md` and `docs/reports/Nova-Report.md` (done in S004). After editing the report .md, rebuild the docx and commit.
 2. `make clean && make dist`.
 3. Unzip somewhere new and check: `make && make test`, and the g++-only command from the README.
 4. Rename the zip if the course asks for a naming pattern.

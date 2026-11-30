@@ -15,12 +15,16 @@
 - The missing-`;` rule fires only when a `;` would fit, the previous token can end a statement (not `;` `{` `}` `:` `else` `do` `repeat`), and the bad token is on a later line or is end of input. The first version misfired on `int a = 1;` + `else` (empty statement makes `;` always fit); `tests/invalid/10` caught it.
 - `tests/invalid/01` now expects line 3 (where the `;` is missing), not line 4. A better message, not a weaker test.
 
+## Finalized later in S004
+- **Teammates guide** in `README.md` ("Teammates: start here"): setup, branches, each member's slice with files, tests and "Explain it" tasks, a review checklist, and which comparison sections and friend files to read. `make dist` strips it from the hand-in zip (markers `team-start`/`team-end`).
+- **test6 decision closed:** a never-initialized variable stays an **error** (ADR-006 already says so; the comparison shows theirs has no such check at all). Revisit only if the TA objects.
+- Pushed `main` and `phase1-submission` (repo is private). `dist/Nova-Phase2.zip` rebuilt and verified from a clean extract (36/36).
+
 ## Open items (for the user)
-- Submit `../Lex-YACC-phase1/dist/Nova-Phase1.zip` (due Wed 2026-12-02), then `git tag -a phase1-submitted -m "Phase 1 as handed in"` on `phase1-submission`. Leave tag `phase1` where it is.
-- Confirm or swap the work split with the team; each member reads their slice's task "Explain it" sections.
-- Ask the friend which bonuses lost marks (see section 5 of the comparison).
-- Nothing pushed. Branch `phase1-submission` and main's new commit are local.
+- **Submission is the user's:** hand in `../Lex-YACC-phase1/dist/Nova-Phase1.zip` (due Wed 2026-12-02), then `git tag -a phase1-submitted -m "Phase 1 as handed in" phase1-submission && git push origin phase1-submitted`.
+- Share the repo with the team and point them to the README's "Teammates: start here" section; they confirm or swap the split.
+- Ask the friend which bonuses lost marks (comparison section 5).
 
 ## Next session starts here
-1. After the Phase 1 discussion: note what the TA asked in a session log.
-2. Phase 2 hand-in prep: run through comparison section 5 (bonus demo files, "why a syntax tree" answer, test6 decision).
+1. After the Phase 1 discussion: log what the TA asked and any issues teammates found in their review.
+2. Phase 2 hand-in prep: comparison section 5 (bonus demo files, "why a syntax tree" answer).

@@ -18,6 +18,74 @@ Nova is a C/C++-style language: variables and constants, expressions, all C cont
 | Phase 1: lexer (`src/lexer.l`) + parser (`src/parser.y`) | Wed 2026-12-02 (week 11) | Done |
 | Phase 2: symbol table, quadruples, syntax error handler, semantic analyzer, document, GUI | Week 14 | Done |
 
+<!-- team-start: this section is for the team only; make dist removes it from the hand-in zip -->
+## 👋 Teammates: start here (first-time review guide)
+
+Welcome! Everything is built and tested. Your job is to **own and be able to defend your slice**, and to sanity-check it against last semester's project. Plan about 2 hours.
+
+### 1. Get it running (15 min)
+
+```sh
+git clone https://github.com/3essawyy/Lex-YACC && cd Lex-YACC
+# WSL / Linux (see docs/SystemGuides/SG-001-setup-and-build.md for the full guide)
+sudo apt install -y flex bison g++ make python3
+make            # -> ./nova
+make test       # expect: 36/36 passed
+./nova --tokens tests/run/04_classes.nv   # token stream, symbol table, quadruples
+python3 gui/nova_gui.py                   # the GUI (bonus)
+```
+
+Two branches matter:
+
+| Branch | What | How to look at it |
+|---|---|---|
+| `main` | Phase 2 (everything) | default |
+| `phase1-submission` | The Phase 1 hand-in (lexer + parser only, plus error recovery and `--tokens`) | `git switch phase1-submission`, then `make && make test` (26/26), then `git switch main` |
+
+### 2. Find your slice
+
+Each person owns one language area **in both phases**. The split is measured to be equal per phase; the full table with file and function names is in [docs/modules/README.md](docs/modules/README.md).
+
+| You | Slice | Phase 1: read | Phase 2: read | Your tests | Defense notes ("Explain it" sections) |
+|---|---|---|---|---|---|
+| Yousef | Front end and pipeline | `src/lexer.l`, `yylex` at the end of `src/parser.y`, `src/main.cpp` | `src/ast.*`, the actions in `src/parser.y`, `gui/nova_gui.py`, `tools/difftest.py` | `invalid/03 04 05 12` | T-004, T-007, T-012 |
+| Ahmed | Declarations, scopes, functions | `parser.y` rules `program` … `param`, `block`, `stmt_list`, `for_init`; `tests/run_tests.py` | `src/symtab.*`, `src/types.hpp`, declaration/initialization parts of `src/semantic.cpp`, function quads in `src/quads.cpp` | `valid/01 04 05 07`, `semantic/01 03 05`, `run/03` | T-003, T-008, T-009 |
+| Mohamed Reda | Statements and expressions | `parser.y` rules `stmt` … `arg_list` (precedence levels, dangling else) | expression/statement checks in `src/semantic.cpp`, core + statement/expression quads in `src/quads.cpp` | `valid/02 03`, `invalid/01 02 10 13`, `semantic/02`, `run/01 02` | T-005, T-009, T-010 |
+| Mohamed Ashraf | Classes, objects, syntax errors | `parser.y` rules `class_decl` … `ctor_def`, every `error` rule, `yyreport_syntax_error`; `src/diag.*` | class checks and extra checks in `src/semantic.cpp`, class quads in `src/quads.cpp`, `tools/quadvm.py` | `valid/06`, `invalid/06 07 08 09 11`, `semantic/04 06`, `run/04` | T-005, T-007, T-009, T-010 |
+
+Task files are in [docs/tasks/closed/](docs/tasks/closed/). The language spec is [docs/architecture/HLD.md](docs/architecture/HLD.md) and the architecture diagram is [docs/architecture/architecture.png](docs/architecture/architecture.png).
+
+### 3. Review your bit (checklist)
+
+- [ ] Read your Phase 1 rules and your Phase 2 functions. Can you explain each one in two sentences?
+- [ ] Run your tests: `./nova tests/<folder>/<file>`. Add `--tokens`, `--symbols` or `--quads` to see each stage.
+- [ ] Try to break it: write 3 small programs in your area (one valid, one with a syntax error, one with a semantic error) and check the output makes sense. If you find a bug, write it down with the program (don't fix it silently).
+- [ ] Read your "Explain it" sections and the decisions behind your area ([docs/decisions/](docs/decisions/): ADR-003 language, ADR-005 zero conflicts, ADR-006 semantic rules, ADR-007 quadruples, ADR-008 GUI).
+- [ ] Practice the two questions the TA is most likely to ask you: *"show me where X is handled"* and *"what happens if I write Y?"*
+
+### 4. Compare with last semester's work
+
+A friend's Spring 2026 project (full mark, lost some bonus marks; **their brief had no classes**) is in [docs/RefrenceDocs/previous-semester/Compilers-Project.zip](docs/RefrenceDocs/previous-semester/Compilers-Project.zip). The full comparison, topic by topic with which side we took and why, is [docs/reports/comparison-previous-semester.md](docs/reports/comparison-previous-semester.md).
+
+| You | Read these sections of the comparison | Look at these files in their zip |
+|---|---|---|
+| Yousef | 2.1 Lexer, 3.1 Architecture, 3.5 GUI, 3.6 Tooling | `lexer.l`, `gui.py`, `makefile` |
+| Ahmed | 2.2 (functions, declarations), 3.3 Symbol table, 3.4 (initialization, unused), bug 3 in 3.2 | `Include/SymbolTable.h`, `Source/SymbolTable.c`, `Source/Parameter.c` |
+| Mohamed Reda | 2.2 (precedence, statements), 3.2 bugs 1, 2, 4, 3.5 conversions | `parser.y` (expression and loop rules), `Source/Quadruple.c` |
+| Mohamed Ashraf | 2.3 Syntax errors, 3.4 (extra checks), 3.5 bonuses (theirs has no classes: our class work is all new) | `parser.y` (`error` rules), `Source/ErrorHandler.c`, `Source/WarningHandler.c` |
+
+To run theirs yourself (WSL, in a separate folder): `unzip Compilers-Project.zip && cd Compilers-Project && mkdir -p exe && bison -d parser.y && flex lexer.l && gcc -w -IInclude parser.tab.c lex.yy.c Source/*.c -o exe/compiler -lm`, then `./exe/compiler prog.txt` (it writes `exe/quadruples.txt`). Their syntax differs: functions are `function int f(int a) { … }`, and `if`/`while` bodies need braces.
+
+> ⚠️ **Reference only. Never copy code from it.** Our design and code must stay our own; the comparison is for understanding and for defending our choices.
+
+### 5. Team rules
+
+- Work on `main`, commit messages `T-NNN: summary` or `docs: …`; keep `make` at **0 bison conflicts** and `make test` green before every commit.
+- A syntax change updates `docs/architecture/HLD.md` in the same commit.
+- Tell Yousef before pushing anything that changes behaviour. Don't touch `phase1-submission` (it's the hand-in).
+- Questions or bugs: write them in the team chat with the file, the program you ran, and the output.
+<!-- team-end -->
+
 ## Tools
 
 | Tool | Version used |
