@@ -14,7 +14,7 @@
 - [x] fresh clone + `make` in WSL works; all valid/TA files parse, all invalid files fail
 - [x] zip contents checked; unzipped copy builds with `make` and with the g++-only command
 - [ ] team names in README *(user)*
-- [ ] tag `phase1` on main at submission *(user go-ahead)*
+- [x] tagged at submission: `phase1-submitted` on branch `phase1-submission` (S004)
 
 ## Notes / log
 - 2026-11-27: WSL has no `zip`, so the recipe uses `python3 -m zipfile`. Generated sources compile with Windows g++ 14 too (checked in T-005), so the README offers a g++-only build. Guide: [SG-002](../../SystemGuides/SG-002-submission-zip.md).

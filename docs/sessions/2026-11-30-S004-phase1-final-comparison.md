@@ -2,7 +2,7 @@
 
 ## Done
 - **Audit against a friend's Spring 2026 submission** (full mark, lost some bonus marks; their brief had no classes). Built and ran both compilers on the same programs. Write-up with confirmed bugs in theirs and which side we took: [comparison-previous-semester.md](../reports/comparison-previous-semester.md). Their zip is now in the repo: `docs/RefrenceDocs/previous-semester/Compilers-Project.zip` (`.gitignore` exception).
-- **Phase 1 hand-in finalized** on branch `phase1-submission` (worktree `../Lex-YACC-phase1`, from tag `phase1`), user's choice "Phase 1 + error recovery":
+- **Phase 1 hand-in finalized** on branch `phase1-submission` (worktree `../Lex-YACC-phase1`, from checkpoint `bf5417b`; the old `phase1` tag was later deleted at the user's request, leaving only `phase1-submitted`), user's choice "Phase 1 + error recovery":
   - backported from Phase 2: `error` recovery rules, readable token names, int-range check, `diag.cpp`; grammar otherwise unchanged, still 0 conflicts
   - new on both branches: `--tokens` (token stream), `parse.error custom` reporter with a `missing ';'` rule, exponent floats `1e5`, char literal errors (empty, unterminated, multi-char)
   - team names and IDs, `make test` + `tests/run_tests.py`, 3 new invalid tests, Windows `-static` note, redrawn architecture diagram

@@ -15,7 +15,7 @@ Milestones: **M1 = Phase 1, Wed 2026-12-02 (week 11)** · **M2 = Phase 2, week 1
 | [T-005](closed/T-005-parser.md) | Parser `src/parser.y` + driver | T-004 | 11-30 | Done |
 | [T-006](closed/T-006-phase1-pack.md) | Phase 1 submission pack (`make dist`) | T-005 | 12-01 | Done (user: team names, tag) |
 
-Phase 1 checkpoint: git tag `phase1`.
+Phase 1 as handed in: git tag `phase1-submitted` (branch `phase1-submission`). The old `phase1` checkpoint tag was removed in S004; that commit is `bf5417b`.
 
 ## Phase 2
 

@@ -6,7 +6,7 @@ Inside WSL, from the repo root:
 python tools/make_report.py   # on Windows, only if the report .md changed
 make dist                     # -> dist/Nova-Phase2.zip
 ```
-Phase 1 is the branch `phase1-submission` (from tag `phase1`, finalized in S004), checked out in the worktree `../Lex-YACC-phase1`. Build its zip there, never in the main folder: the Phase 1 Makefile deletes its whole `dist/` folder.
+Phase 1 is the branch `phase1-submission` (from checkpoint commit `bf5417b`, finalized in S004; tagged `phase1-submitted`), checked out in the worktree `../Lex-YACC-phase1`. Build its zip there, never in the main folder: the Phase 1 Makefile deletes its whole `dist/` folder.
 ```sh
 cd ../Lex-YACC-phase1            # recreate if missing: git worktree add ../Lex-YACC-phase1 phase1-submission
 make dist                        # -> ../Lex-YACC-phase1/dist/Nova-Phase1.zip
