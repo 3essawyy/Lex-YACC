@@ -2,8 +2,9 @@
 # project path contains spaces, which make cannot handle in targets.
 #
 #   make            build ./nova
-#   make run F=tests/ta/test1.txt
-#   make dist       build dist/Nova-Phase1.zip (the hand-in)
+#   make run F=tests/run/04_classes.nv
+#   make test       run every file in tests/
+#   make dist       build dist/Nova-Phase2.zip (the hand-in)
 #   make clean
 
 BISON    ?= bison
@@ -16,7 +17,7 @@ TARGET   := nova
 GEN_PARSER := $(BUILD)/parser.tab.cpp $(BUILD)/parser.tab.hpp
 GEN_LEXER  := $(BUILD)/lex.yy.cpp
 
-.PHONY: all run dist clean
+.PHONY: all run test dist clean
 
 all: $(TARGET)
 
@@ -40,21 +41,29 @@ $(TARGET): $(GEN_PARSER) $(GEN_LEXER) $(wildcard src/*.cpp) $(wildcard src/*.hpp
 run: $(TARGET)
 	./$(TARGET) $(F)
 
-# Submission zip: sources, Makefile, README, language spec, tests, plus the
-# generated parser/lexer so it also builds with only g++ (no flex/bison).
-DIST_NAME := Nova-Phase1
+test: $(TARGET)
+	python3 tests/run_tests.py
+
+# Submission zip: sources, GUI, tests and the report, plus the generated
+# parser/lexer so it also builds with only g++ (no flex/bison).
+# Only this phase's zip is replaced; other files in dist/ are left alone.
+DIST_NAME := Nova-Phase2
 DIST_DIR  := $(BUILD)/$(DIST_NAME)
+REPORT    := docs/reports/Nova-Report.docx
 
 dist: $(TARGET)
-	rm -rf $(DIST_DIR) dist
-	mkdir -p $(DIST_DIR)/generated dist
+	rm -rf $(DIST_DIR) dist/$(DIST_NAME).zip
+	mkdir -p $(DIST_DIR)/generated $(DIST_DIR)/tools $(DIST_DIR)/gui dist
 	cp -r src tests Makefile README.md $(DIST_DIR)/
+	cp gui/nova_gui.py $(DIST_DIR)/gui/
+	cp tools/quadvm.py $(DIST_DIR)/tools/
 	cp docs/architecture/HLD.md $(DIST_DIR)/LANGUAGE.md
-	cp docs/architecture/architecture.png $(DIST_DIR)/
+	cp docs/architecture/architecture.png $(REPORT) $(DIST_DIR)/
+	find $(DIST_DIR) -name __pycache__ -prune -exec rm -rf {} +
 	sed -i 's#(docs/architecture/HLD.md)#(LANGUAGE.md)#' $(DIST_DIR)/README.md
 	cp $(GEN_PARSER) $(GEN_LEXER) $(DIST_DIR)/generated/
 	cd $(BUILD) && python3 -m zipfile -c ../dist/$(DIST_NAME).zip $(DIST_NAME)
 	@echo "created dist/$(DIST_NAME).zip"
 
 clean:
-	rm -rf $(BUILD) $(TARGET) dist
+	rm -rf $(BUILD) $(TARGET) nova.exe

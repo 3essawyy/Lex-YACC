@@ -3,6 +3,7 @@
 /dist/
 nova
 nova.exe
+__pycache__/
 *.o
 lex.yy.c
 *.tab.c
