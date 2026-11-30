@@ -6,10 +6,10 @@ Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall
 
 | Name | ID | Area (Phase 1 grammar/lexer + Phase 2 checks and quadruples) |
 |---|---|---|
-| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Front end and pipeline: lexer, driver, error collector, syntax tree, GUI |
-| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: their grammar, symbol table, declaration/initialization checks, function quadruples |
-| Mohamed Reda Mohamed Osman | 1220142 | Statements and expressions: their grammar, type checks, statement/expression and conversion quadruples |
-| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes, objects, syntax errors: their grammar, error recovery, class checks, class/object quadruples |
+| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Front end and pipeline: lexer, driver, syntax tree, GUI, g++ differential test |
+| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: their grammar, symbol table, declaration/initialization checks, function quadruples, test runner, report build |
+| Mohamed Reda Mohamed Osman | 1220142 | Statements and expressions: their grammar, type checks, quadruple generator core, statement/expression and conversion quadruples |
+| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes, objects, syntax errors: their grammar, error recovery and messages, class checks, extra checks, class/object quadruples, quad VM |
 
 Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/architecture/HLD.md) (`docs/architecture/HLD.md` in the repository).
 

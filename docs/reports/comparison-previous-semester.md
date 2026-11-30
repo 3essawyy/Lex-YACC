@@ -16,7 +16,7 @@
 | SP26 TA discussion tests | 0 / 6 parse (their syntax differs) | 6 / 6 parse |
 | Verification | none shipped | 36 tests, quad VM, g++ differential test, ASan fuzzer |
 
-**Main lesson:** they got full marks even though their compiler rejects every TA test and has wrong quadruples for loops, assignments and functions. The TA grades your language against your own spec, plus the brief's evaluation criteria. That confirms our rule: *design from the brief, use the TA tests as a sanity check* ([TA-notes](../RefrenceDocs/TA-notes.md)).
+**Main lesson** (assuming this zip is what they handed in): they got full marks even though their compiler rejects every TA test and has wrong quadruples for loops, assignments and functions. The TA grades your language against your own spec, plus the brief's evaluation criteria. That confirms our rule: *design from the brief, use the TA tests as a sanity check* ([TA-notes](../RefrenceDocs/TA-notes.md)).
 
 ---
 
@@ -84,7 +84,7 @@
 
 | # | Program | Their quads | Bug | Our quads |
 |---|---|---|---|---|
-| 1 | `int y = 1; y = y + 2;` | `(=,1,,y)` `(+,y,2,t1)` | **The result is never stored**: an assignment statement emits no `=` quad (only declarations do) | `ADD y 2 $t1` · `ASSIGN $t1 y` |
+| 1 | `int y = 1; y = y + 2;` | `(=,1,,y)` `(+,y,2,t1)` | **The result is never stored**: an assignment statement emits no `=` quad at all. `x = 5;` and `x = y;` produce nothing either; only declarations with an initializer emit `=` | `ADD y 2 $t1` · `ASSIGN $t1 y` |
 | 2 | `int x = 3; while (x > 0) { x = x - 1; }` | `(>,x,0,t1)` `(LABEL L1)` `(IF_FALSE t1 L2)` … `(GO_TO L1)` | **The condition is computed once, before `L1`**, so the loop re-tests a stale `t1` (infinite loop), and the body's store is missing too (bug 1) | `LABEL L1` · `GT x 0 $t1` · `JZ $t1 L2` · … · `JMP L1` |
 | 3 | `function int sq(int a) { return a*a; } … y = sq(3) + y;` | `(*,a,a,t1)` `(RETURN t1)` first, then the main code; `CALL sq` | **The function body is inline in the main code** (no label or jump around it), so it runs at program start with an undefined `a`; `CALL sq` has no target | `FUNC sq` · `FPARAM int a` · … · `ENDFUNC`, after `HALT` |
 | 4 | `float f = x + 2.5;` (x is int) | `(+,x,2.500000,t1)` | No `INT_TO_FLOAT` inside expressions (only on declarations); float spelling changed to `2.500000` | `ITOF x $t1` · `ADD $t1 2.5 $t2` |
@@ -177,6 +177,7 @@ Programs used for section 3.2 (their syntax / ours):
 
 ```c
 int y = 1; y = y + 2;                                   // bug 1
+int x; int y = 2; x = 5; x = y;                         // bug 1: no quads for either assignment
 int x = 3; while (x > 0) { x = x - 1; }                 // bug 2
 function int sq(int a) { return a * a; }                // bug 3 (ours: int sq(int a) {...})
 int y = 1; y = sq(3) + y;
