@@ -21,7 +21,7 @@
 - Pushed `main` and `phase1-submission` (repo is private). `dist/Nova-Phase2.zip` rebuilt and verified from a clean extract (36/36).
 
 ## Open items (for the user)
-- **Submission is the user's:** hand in `../Lex-YACC-phase1/dist/Nova-Phase1.zip` (due Wed 2026-12-02), then `git tag -a phase1-submitted -m "Phase 1 as handed in" phase1-submission && git push origin phase1-submitted`.
+- **Submission is the user's:** hand in `../Lex-YACC-phase1/dist/Nova-Phase1.zip` (due Wed 2026-12-02). Tag `phase1-submitted` is already pushed on `00790f9`; move it if anything changes before submitting.
 - Share the repo with the team and point them to the README's "Teammates: start here" section; they confirm or swap the split.
 - Ask the friend which bonuses lost marks (comparison section 5).
 
