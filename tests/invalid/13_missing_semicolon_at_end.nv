@@ -1,4 +1,4 @@
-// expect: syntax errors at lines 3 5 (a missing ';' is reported on its own line, also right before end of input)
+// expect: syntax errors at lines 3 5 (a missing ';' is reported on its own line, also on the last line of the file)
 int a = 1;
 int b = 2
 b = a + b;
