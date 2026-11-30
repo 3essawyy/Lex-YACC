@@ -6,6 +6,7 @@ bool p, q = true;
 z = x + y * 2 - (x - y) / 2 % 3;      // precedence: * / % before + -
 z = -x + +y - -z;                      // unary plus and minus
 f = f * 2.0 / (1.0 + f);
+f = 1.5e3 + 2E-3 + 1e5;                // exponent form, with or without a fraction
 
 p = x < y || x >= y && !q;             // && binds tighter than ||
 p = (x == y) != (y <= z);

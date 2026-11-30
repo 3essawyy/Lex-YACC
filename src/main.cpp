@@ -1,7 +1,8 @@
 // main.cpp - Nova compiler driver.
 //
-// Usage:  nova [--symbols] [--quads] [file]
-//         (reads stdin without a file; without options prints both sections)
+// Usage:  nova [--symbols] [--quads] [--tokens] [file]
+//         (reads stdin without a file; without --symbols/--quads prints both
+//         sections; --tokens also prints the token stream first)
 // Output: errors and warnings on stderr; symbol table and quadruples on stdout.
 // Exit:   0 compiled, 1 the program has errors, 2 bad usage / cannot open file.
 
@@ -18,16 +19,12 @@
 extern int yyparse(void);
 extern FILE *yyin;
 extern int yylineno;
-extern char *yytext;
+extern bool dumpTokens;   // parser.y
 
-// Called by the bison parser on a syntax error. With parse.error detailed,
-// msg already says which token was unexpected and what was expected.
+// Bison calls this only for internal failures (e.g. parser stack exhausted);
+// ordinary syntax errors go through yyreport_syntax_error in parser.y.
 void yyerror(const char *msg) {
-    std::string text = msg;
-    if (text.rfind("syntax error, ", 0) == 0) text.erase(0, 14);
-    if (yytext && yytext[0] != '\0') text += std::string(" (near '") + yytext + "')";
-    else text += " (at end of input)";
-    report(Diag::Syntax, yylineno, text);
+    report(Diag::Syntax, yylineno, msg);
 }
 
 int main(int argc, char **argv) {
@@ -36,9 +33,10 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--symbols") == 0) wantSymbols = true;
         else if (std::strcmp(argv[i], "--quads") == 0) wantQuads = true;
+        else if (std::strcmp(argv[i], "--tokens") == 0) dumpTokens = true;
         else if (argv[i][0] != '-' && !path) path = argv[i];
         else {
-            std::fprintf(stderr, "usage: %s [--symbols] [--quads] [source-file]\n", argv[0]);
+            std::fprintf(stderr, "usage: %s [--symbols] [--quads] [--tokens] [source-file]\n", argv[0]);
             return 2;
         }
     }
@@ -53,6 +51,7 @@ int main(int argc, char **argv) {
 
     int gaveUp = yyparse();          // nonzero: could not recover from an error
     if (path) std::fclose(yyin);
+    if (dumpTokens) std::puts("");
 
     // A tree with syntax errors is incomplete, so checking it would only
     // produce false errors: stop here.

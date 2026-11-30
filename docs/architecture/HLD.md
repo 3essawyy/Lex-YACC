@@ -73,7 +73,7 @@ Keywords are reserved: they cannot be used as identifiers.
 |---|---|---|---|
 | ID | `[A-Za-z_][A-Za-z0-9_]*` | `sval`: the name | `x`, `_tmp1`, `Point` |
 | INT_LIT | `[0-9]+`, at most 2147483647 | `sval`: the digits | `0`, `42` |
-| FLOAT_LIT | `[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?` | `sval`: the spelling | `2.5`, `1.5e2` |
+| FLOAT_LIT | `[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?` or `[0-9]+[eE][+-]?[0-9]+` | `sval`: the spelling | `2.5`, `1.5e2`, `1e5` |
 | CHAR_LIT | `'` one char or one escape `\x` `'` | `sval`: raw text incl. quotes | `'A'`, `'\n'`, `'\''` |
 | STRING_LIT | `"` chars or escapes `"`, on one line | `sval`: raw text incl. quotes | `"foo"`, `"a\"b"` |
 | TRUE / FALSE | keywords | (none) | `true` |
@@ -104,8 +104,11 @@ Single-character tokens are returned as their own character code (bison style, e
 | Whitespace `[ \t\r\n]` | skipped. `\r` is included so Windows (CRLF) files work |
 | `// …` to end of line | skipped |
 | `/* … */` | skipped, may span lines (line counter keeps counting) |
-| Unterminated `/*` | `line N: unterminated comment` (N = line where it opened) |
-| Any other character | `line N: unexpected character 'c'`; the character is skipped and scanning continues |
+| Unterminated `/*` | `unterminated comment` (reported on the line where it opened) |
+| Unterminated `"…` | `unterminated string`; the rest of the line is skipped |
+| Bad char literal: `''`, `'a` (no closing quote), `'ab'` | `empty char literal` / `unterminated char literal` (stops before `;`) / `char literal holds more than one character`; passed on as a char literal so the parser adds no second error |
+| Integer above 2147483647 | `integer literal out of range` |
+| Any other character | `unexpected character 'c'`; the character is skipped and scanning continues |
 
 Longest match wins (`<<=` before `<<` before `<`), and keyword rules come before the ID rule, so `int` is INT but `integer` is ID.
 
@@ -271,7 +274,9 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 
 ## 8. Output and errors
 
-`nova [--symbols] [--quads] [file]` prints errors and warnings on stderr, ordered by line, and the symbol table and quadruples on stdout. Exit code 0 = compiled, 1 = errors, 2 = usage or file problem.
+`nova [--symbols] [--quads] [--tokens] [file]` prints errors and warnings on stderr, ordered by line, and the symbol table and quadruples on stdout. `--tokens` first prints the token stream (line, token name, source text). Exit code 0 = compiled, 1 = errors, 2 = usage or file problem.
+
+**Syntax error messages.** `unexpected X, expecting Y (near 'tok')`; the expected list is shown only when it has at most 4 tokens. Bison notices an error only at the next token, often on the next line. When a `;` would have been accepted there, the token before can end a statement (not `;` `{` `}` `:` `else` `do` `repeat`), and the bad token is on a later line or is the end of input, the message is `missing ';' at end of line (before 'tok')`, on the previous token's line (`yyreport_syntax_error`, `parse.error custom`).
 
 **Syntax error recovery (REQ-14).** `error` productions let parsing continue:
 
@@ -283,7 +288,7 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 | `class_decl : CLASS error '{' member_list '}'` | class body |
 | `IF / WHILE / FOR / SWITCH '(' error ')'` | closing `)` |
 
-With any lexical or syntax error the semantic pass is skipped. Bison detects an error at the first token that cannot continue a valid program, so a missing `;` is reported at the first token of the next line.
+With any lexical or syntax error the semantic pass is skipped.
 
 ## 9. Requirement coverage
 
@@ -299,7 +304,8 @@ With any lexical or syntax error the semantic pass is skipped. Bison detects an 
 | REQ-08 objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/06_classes.nv` |
 | REQ-09 constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/06_classes.nv` |
 | REQ-13, REQ-28 quadruples, conversions | [ADR-007](../decisions/ADR-007-quadruples.md) | `tests/run/` |
-| REQ-14 syntax error handler | 8 | `tests/invalid/11_many_errors.nv` |
+| REQ-14 syntax error handler | 8 | `tests/invalid/11_many_errors.nv`, `13_missing_semicolon_at_end.nv` |
+| REQ-10 lexical errors | 3.4 | `tests/invalid/03`, `04`, `05`, `12_char_literals.nv` |
 | REQ-12, REQ-20…27, REQ-29 symbol table and checks | [ADR-006](../decisions/ADR-006-semantic-rules.md) | `tests/semantic/` |
 
 The TA discussion tests in `tests/ta/` are an extra sanity check (all 6 parse with the validated draft), not the spec.

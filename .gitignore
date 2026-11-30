@@ -12,6 +12,8 @@ lex.yy.c
 
 # reference archives (contents extracted into tests/ and docs/RefrenceDocs/)
 *.zip
+# except the previous-semester implementation, kept for the team to read
+!docs/RefrenceDocs/previous-semester/*.zip
 
 # editors / OS
 .vscode/

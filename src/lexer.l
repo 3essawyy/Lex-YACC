@@ -17,10 +17,22 @@
 #include "diag.hpp"
 #include "parser.tab.hpp"
 
+/* The scanner is raw_yylex(). The parser calls yylex() (end of parser.y),
+ * which wraps it to remember token lines and to print tokens for --tokens. */
+#define YY_DECL int raw_yylex(void)
+
 /* every token remembers its line, for messages and the syntax tree */
 #define YY_USER_ACTION yylloc.first_line = yylloc.last_line = yylineno;
 
 static int comment_line = 0;  /* line where the current block comment opened */
+
+/* a bad char literal is reported, then passed on as a valid one so the
+ * parser does not add a second, confusing error for the same mistake */
+static int bad_char(const std::string &message) {
+    report(Diag::Lexical, yylineno, message);
+    yylval.sval = strdup("'?'");
+    return CHAR_LIT;
+}
 %}
 
 DIGIT       [0-9]
@@ -28,7 +40,7 @@ LETTER      [A-Za-z_]
 ID          {LETTER}({LETTER}|{DIGIT})*
 INT_LIT     {DIGIT}+
 EXP         [eE][+-]?{DIGIT}+
-FLOAT_LIT   {DIGIT}+"."{DIGIT}+{EXP}?
+FLOAT_LIT   {DIGIT}+"."{DIGIT}+{EXP}?|{DIGIT}+{EXP}
 CHAR_LIT    '(\\.|[^\\'\n])'
 STRING_LIT  \"(\\.|[^\\"\n])*\"
 
@@ -81,7 +93,7 @@ STRING_LIT  \"(\\.|[^\\"\n])*\"
 "false"                 return FALSE;
 
  /* ---------- literals and identifiers ---------- */
-{FLOAT_LIT}             { yylval.sval = strdup(yytext); return FLOAT_LIT; }
+{FLOAT_LIT}             { yylval.sval = strdup(yytext); return FLOAT_LIT; }   /* 2.5, 1.5e2, 1e5 */
 {INT_LIT}               {
                           if (strlen(yytext) > 10 || atoll(yytext) > 2147483647LL)
                               report(Diag::Lexical, yylineno,
@@ -90,6 +102,10 @@ STRING_LIT  \"(\\.|[^\\"\n])*\"
                           return INT_LIT;
                         }
 {CHAR_LIT}              { yylval.sval = strdup(yytext); return CHAR_LIT; }   /* raw, quotes included */
+"''"                    { return bad_char("empty char literal"); }
+'(\\.|[^\\'\n])+'       { return bad_char(std::string("char literal holds more than one character: ") + yytext); }
+ /* no closing quote: stop before ';' so the statement still ends */
+'(\\.|[^\\'\n;])*       { return bad_char("unterminated char literal"); }
 {STRING_LIT}            { yylval.sval = strdup(yytext); return STRING_LIT; } /* raw, quotes included */
 \"(\\.|[^\\"\n])*       {
                           report(Diag::Lexical, yylineno, "unterminated string");

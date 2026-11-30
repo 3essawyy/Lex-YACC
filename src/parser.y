@@ -22,8 +22,9 @@ int yylex(void);
 void yyerror(const char *msg);
 %}
 
-/* error messages name the unexpected token and what was expected */
-%define parse.error detailed
+/* We write the syntax error messages ourselves (yyreport_syntax_error at the
+ * end of this file): bison's "detailed" text plus a clear missing-';' case. */
+%define parse.error custom
 /* @n is the source position of the n-th symbol; used for line numbers */
 %locations
 
@@ -438,3 +439,73 @@ arg_list
     ;
 
 %%
+
+/* ======================= tokens and syntax error messages ======================= */
+
+int raw_yylex(void);              /* the flex scanner (YY_DECL in lexer.l) */
+extern int yylineno;
+extern char *yytext;
+
+bool dumpTokens = false;          /* set by --tokens (main.cpp) */
+static int prevTokenLine = 1;     /* line of the token before the lookahead */
+static int curTokenLine = 1;      /* line of the lookahead token */
+static int prevToken = 0;         /* the token before the lookahead */
+static int curToken = 0;          /* the lookahead token */
+
+/* The parser reads every token through this wrapper. It remembers the line of
+ * the previous token (for the missing-';' message) and, with --tokens, prints
+ * the token stream: line, token name, source text. */
+int yylex(void) {
+    int token = raw_yylex();
+    prevTokenLine = curTokenLine;
+    curTokenLine = yylineno;
+    prevToken = curToken;
+    curToken = token;
+    if (dumpTokens)
+        std::printf("%4d  %-16s %s\n", curTokenLine,
+                    yysymbol_name(YYTRANSLATE(token)), token ? yytext : "");
+    return token;
+}
+
+/* Called by bison on each syntax error (parse.error custom). */
+static int yyreport_syntax_error(const yypcontext_t *ctx) {
+    yysymbol_kind_t lookahead = yypcontext_token(ctx);
+    yysymbol_kind_t expected[YYNTOKENS];
+    int count = yypcontext_expected_tokens(ctx, expected, YYNTOKENS);
+    if (count < 0) count = 0;
+
+    bool semicolonFits = false;
+    for (int i = 0; i < count; ++i)
+        if (expected[i] == YYTRANSLATE(';')) semicolonFits = true;
+    /* A ';' always fits where a statement may start (the empty statement),
+     * so only blame a missing ';' after a token that can end a statement. */
+    switch (prevToken) {
+        case 0: case ';': case '{': case '}': case ':': case ELSE: case DO: case REPEAT:
+            semicolonFits = false;
+    }
+
+    std::string where = lookahead == YYSYMBOL_YYEOF
+        ? std::string("end of input")
+        : std::string("'") + yytext + "'";
+
+    /* A ';' would have been accepted and the bad token starts a new line (or
+     * the file ends): the ';' is missing at the end of the previous token's
+     * line, so report it there instead of on the line of the next token. */
+    if (semicolonFits && (curTokenLine > prevTokenLine || lookahead == YYSYMBOL_YYEOF)) {
+        report(Diag::Syntax, prevTokenLine, "missing ';' at end of line (before " + where + ")");
+        return 0;
+    }
+
+    std::string msg = "unexpected ";
+    msg += lookahead == YYSYMBOL_YYEMPTY ? "token" : yysymbol_name(lookahead);
+    if (count > 0 && count <= 4) {        /* longer lists are noise, as in bison */
+        msg += ", expecting ";
+        for (int i = 0; i < count; ++i) {
+            if (i) msg += " or ";
+            msg += yysymbol_name(expected[i]);
+        }
+    }
+    msg += lookahead == YYSYMBOL_YYEOF ? " (at end of input)" : " (near " + where + ")";
+    report(Diag::Syntax, curTokenLine, msg);
+    return 0;
+}

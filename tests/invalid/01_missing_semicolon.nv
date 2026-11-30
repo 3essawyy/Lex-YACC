@@ -1,4 +1,4 @@
-// expect: syntax error at line 4 (the ';' missing at the end of line 3 is noticed at the next token)
+// expect: syntax error at line 3 (the ";" is missing at the end of line 3; reported there, not at the next token)
 int main() {
     int x = 5
     x++;

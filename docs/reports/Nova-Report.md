@@ -2,7 +2,14 @@
 
 **CMP(N)403 Languages and Compilers, Cairo University, Fall 2026**
 
-**Team:** *(names and IDs: TBD)*
+**Team** (each member owns one language area in both phases; details in `docs/modules/README.md` in the repository):
+
+| Name | ID | Area (Phase 1 grammar/lexer + Phase 2 checks and quadruples) |
+|---|---|---|
+| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Front end and pipeline: lexer, driver, error collector, syntax tree, GUI |
+| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: their grammar, symbol table, declaration/initialization checks, function quadruples |
+| Mohamed Reda Mohamed Osman | 1220142 | Statements and expressions: their grammar, type checks, statement/expression and conversion quadruples |
+| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes, objects, syntax errors: their grammar, error recovery, class checks, class/object quadruples |
 
 ## 1. Project overview
 
@@ -70,7 +77,7 @@ A program is any mix of classes, functions and statements; the top-level stateme
 | `TRUE FALSE` | `true false` | Boolean literals |
 | `ID` | `[A-Za-z_][A-Za-z0-9_]*` | Identifier |
 | `INT_LIT` | `[0-9]+` | Integer literal (up to 2147483647) |
-| `FLOAT_LIT` | `2.5`, `1.5e2` | Float literal |
+| `FLOAT_LIT` | `2.5`, `1.5e2`, `1e5` | Float literal |
 | `CHAR_LIT` | `'a'`, `'\n'` | Character literal |
 | `STRING_LIT` | `"text"` | String literal on one line |
 | `INC DEC` | `++ --` | Increment, decrement |
@@ -280,10 +287,10 @@ The grammar has `error` productions so that parsing continues after a mistake an
 Messages name what was found and, where bison knows it, what was expected:
 
 ```text
-line 4: syntax error: unexpected identifier, expecting ';' (near 'x')
+line 3: syntax error: missing ';' at end of line (before 'x')
 ```
 
-A missing `;` is reported at the first token that cannot follow, which is usually on the next line.
+Bison notices a missing `;` only at the next token, usually on the next line. When a `;` would have fitted there and the token before could end a statement, the message says `missing ';'` and points at the line where the `;` belongs. Lexical errors are just as specific: `empty char literal`, `unterminated char literal`, `char literal holds more than one character`, `unterminated string`, `unterminated comment`, `integer literal out of range`, `unexpected character`. `nova --tokens` prints the token stream, to show what the lexer produced.
 
 ## 9. Semantic checks
 
