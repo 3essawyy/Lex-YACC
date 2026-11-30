@@ -1,0 +1,32 @@
+int sum = 0;
+for (int i = 0; i < 10; i++) {
+    if (i == 3) continue;
+    if (i == 8) break;
+    sum += i;
+}
+print(sum);
+int n = 0;
+while (n < 4) n++;
+do { n++; } while (n < 3);
+print(n);
+repeat { n--; } until (n == 0);
+print(n);
+for (int k = 0; k < 6; k++) {
+    switch (k) {
+        case 0: print("zero"); break;
+        case 1:
+        case 2: print("one or two", k);
+        case 3: { print("fall", k); break; }
+        case 4: continue;
+        default: print("other", k);
+    }
+}
+bool t = true;
+int calls = 0;
+bool touch() { calls++; return true; }
+bool r = !t && touch();
+r = t || touch();
+print(calls, r);
+r = t && touch();
+print(calls, r);
+if (sum > 10) if (sum > 100) print("big"); else print("medium");

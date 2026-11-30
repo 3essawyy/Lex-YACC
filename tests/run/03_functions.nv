@@ -1,0 +1,27 @@
+const int BASE = 10;
+int fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);
+}
+int fib(int n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+int add(int a, int b = BASE, int c = 2 * 3) { return a + b + c; }
+float area(float w, float h = 2) { return w * h; }
+void show(string label, int v) { print(label, v); }
+print(fact(6), fib(12));
+print(add(1), add(1, 2), add(1, 2, 3));
+print(area(3), area(1.5, 4));
+int i = 5;
+show("order", add(i, i++, i));
+print(i);
+int counter = 0;
+int next() { counter++; return counter; }
+print(next() * 10 + next());
+{
+    int counter = 100;
+    counter++;
+    print(counter);
+}
+print(counter);

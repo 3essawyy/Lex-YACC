@@ -1,0 +1,35 @@
+// REQ-22: used before initialized, and unused variables
+int a;
+int b = a + 1;              // expect-error: 'a' is used before being initialized
+int c;
+if (b > 0) c = 1;
+print(c);                   // expect-warning: 'c' may be used before being initialized
+int d;
+if (b > 0) d = 1; else d = 2;
+print(d);                   // both branches assign: fine
+int e;
+while (b < 5) { b++; e = b; }
+print(e);                   // expect-warning: 'e' may be used before being initialized
+int g;
+do { g = 1; } while (g > 5);
+print(g);
+int h;
+for (;;) { h = 1; break; }
+print(h);
+int k;
+switch (b) { case 1: k = 1; break; default: k = 2; }
+print(k);
+int unused = 4;             // expect-warning: variable 'unused' is never used
+int written;                // expect-warning: 'written' is assigned but its value is never used
+written = 2;
+int count;
+count++;                    // expect-error: 'count' is used before being initialized
+int global;
+void setGlobal() { global = 1; }
+setGlobal();
+print(global);              // a function assigns it: no error
+void local() {
+    int x;
+    print(x);               // expect-error: 'x' is used before being initialized
+}
+local();

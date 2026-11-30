@@ -1,0 +1,25 @@
+// REQ-21: improper use of variables regarding their type
+int i = 0;
+float x = 1.5;
+bool b = true;
+string s = "a";
+char c = 'a';
+i = x;                      // expect-error: type mismatch
+b = 1;                      // expect-error: type mismatch
+s = s - "b";                // expect-error: operator '-' cannot be applied to string and string
+i = i + b;                  // expect-error: operator '+' cannot be applied to int and bool
+if (i) print(i);            // expect-error: condition of 'if' must be bool
+while (s) break;            // expect-error: condition of 'while' must be bool
+x = x % 2.0;                // expect-error: operator '%'
+b = !i;                     // expect-error: operator '!'
+s++;                        // expect-error: operator '++'
+c += 1;                     // expect-error: operator '+=' cannot be applied to char and int
+i += 2.5;                   // expect-error: operator '+=' cannot be applied to int and float
+const int K = 3;
+K = 4;                      // expect-error: cannot modify constant 'K'
+K++;                        // expect-error: cannot modify constant 'K'
+const int L;                // expect-error: constant 'L' needs an initial value
+void v;                     // expect-error: cannot have type void
+x = i;                      // widening int -> float is fine
+i = c;                      // widening char -> int is fine
+print(x, i, b, s, c, L);

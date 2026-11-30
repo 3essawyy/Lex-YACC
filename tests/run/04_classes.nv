@@ -1,0 +1,45 @@
+class Shape {
+    string name;
+    int id = 7;
+    Shape() { name = "shape"; }
+    float area() { return 0.0; }
+    void describe() { print(name, id, area()); }
+}
+class Rect : Shape {
+    private float w, h;
+    Rect(float a, float b = 1) { w = a; h = b; name = "rect"; }
+    float area() { return w * h; }
+    void grow(float k = 2) { w *= k; this.h += k; }
+}
+class Square : Rect {
+    Square(float s) { id += 1; }
+}
+class Item {
+    int value;
+    Item next;
+    Item(int v) { value = v; }
+}
+Shape s = new Shape();
+s.describe();
+Rect r = new Rect(2, 3);
+r.describe();
+r.grow();
+print(r.area());
+s = r;
+s.describe();
+Square q = new Square(4);
+print(q.id, q.name);
+Item head = new Item(1);
+head.next = new Item(2);
+head.next.next = new Item(3);
+head.next.value += 40;
+head.next.next.value++;
+int total = 0;
+total += head.value + head.next.value + head.next.next.value;
+print(total, head == head.next);
+class Counter {
+    int n;
+    Counter bump() { n++; return this; }
+}
+Counter c = new Counter();
+print(c.bump().bump().bump().n);

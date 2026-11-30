@@ -1,0 +1,31 @@
+// REQ-23, REQ-24, REQ-25, REQ-26: classes, objects and members
+class A {
+    int x;
+    private int secret;
+    int get() { return x + secret; }
+}
+class A { }                 // expect-error: duplicate declaration of class 'A'
+class B : Missing { }       // expect-error: undeclared base class 'Missing'
+class C {
+    int y;
+    int y;                  // expect-error: duplicate member 'y'
+    C() { y = 0; }
+    C(int v) { y = v; }     // expect-error: duplicate constructor
+}
+Ghost g;                    // expect-error: undeclared class 'Ghost'
+A a = new Phantom();        // expect-error: undeclared class 'Phantom'
+ghost.x = 1;                // expect-error: undeclared object 'ghost'
+a.missing = 2;              // expect-error: class 'A' has no attribute 'missing'
+a.nothing();                // expect-error: class 'A' has no method 'nothing'
+a.x = "text";               // expect-error: type mismatch: cannot assign to attribute 'x'
+a.secret = 1;               // expect-error: 'secret' is private in class 'A'
+a.get = 3;                  // expect-error: class 'A' has no attribute 'get'
+a.x();                      // expect-error: 'x' is an attribute, not a method
+print(a.get);               // expect-error: method 'get' used without calling it
+int n = 3;
+n.x = 1;                    // expect-error: not an object
+A fresh;
+fresh.x = 1;                // expect-error: 'fresh' is used before being initialized
+C c = new C();              // expect-warning: object 'c' is never used
+c = a;                      // expect-error: type mismatch
+print(a);                   // expect-error: cannot print a value of type A

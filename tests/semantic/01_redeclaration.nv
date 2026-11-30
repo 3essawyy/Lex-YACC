@@ -1,0 +1,13 @@
+// REQ-20: multiple declarations of the same variable
+int a = 1;
+int a = 2;                  // expect-error: redeclaration of 'a'
+float f(int n, int n) {     // expect-error: duplicate parameter 'n'
+    int n = 0;              // expect-error: redeclaration of 'n'
+    return n;
+}
+int f = 3;                  // expect-error: redeclaration of 'f'
+{
+    int a = 5;              // shadowing in an inner scope is allowed
+    print(a);
+}
+print(a, f(1, 2), n);       // expect-error: undeclared identifier 'n'

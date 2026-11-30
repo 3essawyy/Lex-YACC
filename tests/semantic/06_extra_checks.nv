@@ -1,0 +1,37 @@
+// REQ-29: checks beyond the brief
+break;                      // expect-error: 'break' is only allowed inside a loop or switch
+continue;                   // expect-error: 'continue' is only allowed inside a loop
+return;                     // expect-error: 'return' is only allowed inside a function
+this.x = 1;                 // expect-error: 'this' is only allowed inside a class
+3 = 4;                      // expect-error: needs a variable or attribute
+int f() { return; }         // expect-error: must return a value
+void g() { return 1; }      // expect-error: cannot return a value
+int h(int a) { if (a > 0) return a; }  // expect-warning: can reach its end
+int i(int a = 1, int b) { return a + b; }  // expect-error: without a default value follows
+int j(int a = f()) { return a; }  // expect-error: must be a constant
+int n = 1 / 0;              // expect-error: division by zero
+switch (n) {
+    case 1: break;
+    case 1: break;          // expect-error: duplicate case label 1
+    case n: break;          // expect-error: case label must be a constant
+    default: break;
+    default: break;         // expect-error: more than one 'default'
+}
+void w() {
+    return;
+    print("never");         // expect-warning: unreachable code
+}
+class P : Q { }             // expect-error: circular inheritance
+class Q : P { }
+class R {
+    R() { return 1; }       // expect-error: constructor cannot return a value
+    int R2;
+    void S() { }
+}
+class T : R {
+    int R2;                 // expect-error: already declared in a base class
+    int S() { return 0; }   // expect-error: does not match the signature
+    Wrong() { }             // expect-error: constructor name 'Wrong' does not match
+}
+f = 2;                      // expect-error: not a variable
+print(n, f);                // expect-error: function 'f' used without calling it

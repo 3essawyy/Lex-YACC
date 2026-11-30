@@ -1,0 +1,22 @@
+// REQ-27: number and types of arguments
+class Calc {
+    int total;
+    Calc(int start) { total = start; }
+    int add(int a, int b = 1) { total += a + b; return total; }
+    float half(float v) { return v / 2.0; }
+}
+int twice(int n) { return n * 2; }
+Calc k = new Calc(0);
+k.add();                    // expect-error: method 'add' expects 1 to 2 argument(s), got 0
+k.add(1, 2, 3);             // expect-error: method 'add' expects 1 to 2 argument(s), got 3
+k.add("one");               // expect-error: argument 1 of method 'add' must be int, not string
+k.add(1, 2.5);              // expect-error: argument 2 of method 'add' must be int, not float
+k.half(1);                  // int widens to float: fine
+Calc bad = new Calc();      // expect-error: constructor 'Calc' expects 1 argument(s), got 0
+Calc worse = new Calc(true);// expect-error: argument 1 of constructor 'Calc' must be int, not bool
+twice(1, 2);                // expect-error: function 'twice' expects 1 argument(s), got 2
+nothing();                  // expect-error: undeclared function 'nothing'
+int v = 0;
+v();                        // expect-error: 'v' is not a function
+bad.add(1);
+worse.add(1);
