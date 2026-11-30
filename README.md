@@ -6,10 +6,10 @@ Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall
 
 | Name | ID | Phase 1 part (each member keeps the same language area in Phase 2) |
 |---|---|---|
-| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Lexer (`lexer.l`: tokens, literals, lexical errors), `--tokens`, driver and error collector (`main.cpp`, `diag.cpp`) |
-| Ahmed Sameh Salah Moselhi | 4230138 | Grammar: program, types, variables and constants, blocks and nested scopes, functions with default parameters |
+| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Lexer (`lexer.l`: tokens, literals, lexical errors), `--tokens` token wrapper, driver (`main.cpp`) |
+| Ahmed Sameh Salah Moselhi | 4230138 | Grammar: program, types, variables and constants, functions with default parameters, blocks and nested scopes; test runner (`make test`) |
 | Mohamed Reda Mohamed Osman | 1220142 | Grammar: control flow (if/else, while, do-while, repeat-until, for, switch, jumps, print), expression precedence, zero conflicts |
-| Mohamed Ashraf Mohamed Karamallah | 4230167 | Grammar: classes and objects (fields, methods, constructors, access, inheritance, `new`, `this`, `.`), syntax error recovery and messages |
+| Mohamed Ashraf Mohamed Karamallah | 4230167 | Grammar: classes and objects (fields, methods, constructors, access, inheritance, `new`, `this`, `.`); syntax error recovery, messages and error collector (`diag.cpp`) |
 
 Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/architecture/HLD.md) (`docs/architecture/HLD.md` in the repository).
 
