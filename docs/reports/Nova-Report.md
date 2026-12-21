@@ -304,7 +304,7 @@ Bison notices a missing `;` only at the next token, usually on the next line. Wh
 | Number and types of arguments of functions, methods and constructors | error |
 | Variable used before it is initialized | error |
 | Variable that may be uninitialized on some path | warning |
-| Unused variable, constant, object or parameter | warning |
+| Unused variable, constant, object or parameter; function never called (except `main`) | warning |
 
 **Beyond the brief (bonus):** modifying a constant; constant without a value; private member access; `break`, `continue`, `return`, `this` in the wrong place; assignment to something that is not a variable; `void` variables; wrong `return`; non-void function that can end without `return` (warning); unreachable code (warning); division by constant zero; duplicate or non-constant `case` labels; two `default` labels; default parameter order and constancy; undeclared or circular inheritance; override with a different signature; constructor name mismatch.
 
@@ -319,7 +319,7 @@ float y = 2 + 1.5;      ITOF   2    -    $t1
 
 ## 10. GUI (bonus)
 
-`python gui/nova_gui.py [file]`: editor with line numbers, buttons to open, save and compile (F5), and tabs for quadruples, symbol table and errors. Error lines are highlighted, and selecting an error jumps to its line.
+`python gui/nova_gui.py [file]`: editor with line numbers and syntax highlighting, buttons to open, save and compile (F5), and tabs for quadruples, symbol table and errors. Error lines are highlighted, and selecting an error jumps to its line.
 
 ## 11. Testing
 

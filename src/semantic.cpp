@@ -1024,7 +1024,13 @@ private:
     void unusedWarnings() {
         for (const auto &scope : table.scopes()) {
             for (const Symbol *s : scope->symbols) {
-                if (!s->isStorage() || s->kind == SymKind::Field || s->reads > 0 ||
+                // free functions only: a class's methods are its interface,
+                // and `main` is a C habit that nothing has to call
+                if (s->kind == SymKind::Function && s->reads == 0 && s->name != "main") {
+                    warn(s->line, "function " + q(s->name) + " is never used");
+                    continue;
+                }
+                if (!s->isStorage()|| s->kind == SymKind::Field || s->reads > 0 ||
                     s->type == ERROR_TYPE) continue;
                 std::string what = s->kind == SymKind::Parameter ? "parameter "
                                    : s->kind == SymKind::Constant ? "constant "

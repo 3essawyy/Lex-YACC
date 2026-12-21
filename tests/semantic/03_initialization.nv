@@ -33,3 +33,4 @@ void local() {
     print(x);               // expect-error: 'x' is used before being initialized
 }
 local();
+void never() {}             // expect-warning: function 'never' is never used

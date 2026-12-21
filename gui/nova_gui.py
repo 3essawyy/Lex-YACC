@@ -21,6 +21,24 @@ SYMBOL = re.compile(r"^(\S+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(#\d+ .*?)\s+(yes|no|-)\s
                     r"(\d+|-)\s+(\d+|-)\s*(.*)$")
 DIAGNOSTIC = re.compile(r"^line (\d+): (lexical error|syntax error|semantic error|warning): (.*)$")
 
+# syntax highlighting; the keyword list matches src/lexer.l
+KEYWORDS = ("int float bool char string void const class public private this new if else "
+            "while do for repeat until switch case default break continue return print "
+            "true false").split()
+# one pass, leftmost match wins, so a keyword inside a comment or string stays plain
+HIGHLIGHT = re.compile(
+    r"(?P<comment>//[^\n]*|/\*.*?(?:\*/|\Z))"
+    r"|(?P<string>\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*')"
+    r"|(?P<keyword>\b(?:%s)\b)"
+    r"|(?P<number>\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)" % "|".join(KEYWORDS), re.S)
+COLOURS = {"comment": "#6a737d", "string": "#0a7d28", "keyword": "#0033b3", "number": "#a34f00"}
+
+
+def highlight_spans(source):
+    """(kind, start, end) character offsets of everything to colour."""
+    return [(m.lastgroup, m.start(), m.end()) for m in HIGHLIGHT.finditer(source)]
+
+
 SAMPLE = """class Counter {
     int count;
     Counter(int start) { count = start; }
@@ -103,6 +121,8 @@ class App:
         scroll.pack(side="right", fill="y")
         self.editor = tk.Text(left, undo=True, wrap="none", font=("Consolas", 11), width=60)
         self.editor.pack(side="left", fill="both", expand=True)
+        for kind, colour in COLOURS.items():
+            self.editor.tag_configure(kind, foreground=colour)
         self.editor.tag_configure("error", background="#ffd6d6")
         self.editor.tag_configure("warning", background="#fff2c2")
         self.editor.tag_configure("jump", background="#cfe3ff")
@@ -169,6 +189,13 @@ class App:
         self.numbers.insert("1.0", "\n".join(str(i) for i in range(1, count + 1)))
         self.numbers.config(state="disabled")
         self.numbers.yview_moveto(self.editor.yview()[0])
+        self.highlight()
+
+    def highlight(self):
+        for kind in COLOURS:
+            self.editor.tag_remove(kind, "1.0", "end")
+        for kind, start, end in highlight_spans(self.editor.get("1.0", "end-1c")):
+            self.editor.tag_add(kind, f"1.0+{start}c", f"1.0+{end}c")
 
     # ---------- actions ----------
     def open(self, path=None):

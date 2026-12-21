@@ -35,3 +35,4 @@ class T : R {
 }
 f = 2;                      // expect-error: not a variable
 print(n, f);                // expect-error: function 'f' used without calling it
+g(); h(1); i(1, 2); j(1); w();   // called, so they are not also "never used"

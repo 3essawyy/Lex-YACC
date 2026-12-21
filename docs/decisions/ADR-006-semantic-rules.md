@@ -26,7 +26,7 @@ The brief lists what to check but not the language's typing or object rules. The
 - Variables are tracked along every path: never assigned → **error**, assigned on only some paths → **warning**.
 - A global that some function assigns, and any global read inside a function, is not reported (call order is unknown).
 - Attributes have default values (0, 0.0, false, `'\0'`, "", null), so they are not tracked.
-- Unused variables, constants, objects and parameters are **warnings**.
+- Unused variables, constants, objects and parameters are **warnings**. So is a function that is never called (added 2026-12-21), except `main` (nothing has to call it) and methods (a class's interface).
 
 **Classes**
 - Objects are references. `Point p;` declares an empty reference, so using `p.x` before `new` is "used before initialized".
