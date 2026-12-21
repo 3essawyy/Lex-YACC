@@ -10,10 +10,10 @@ lex.yy.c
 *.tab.h
 *.output
 
-# reference archives (contents extracted into tests/ and docs/RefrenceDocs/)
+# reference archives (contents extracted into tests/ and docs/source-of-truth/)
 *.zip
 # except the previous-semester implementation, kept for the team to read
-!docs/RefrenceDocs/previous-semester/*.zip
+!docs/source-of-truth/previous-semester/*.zip
 
 # editors / OS
 .vscode/

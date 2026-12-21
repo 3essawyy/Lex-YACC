@@ -2,7 +2,7 @@
 
 Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall 2026.
 
-**Team** (each member owns one language area in both phases; details in `docs/modules/README.md` in the repository):
+**Team** (each member owns one language area in both phases; details in `docs/ws/study.md` in the repository):
 
 | Name | ID | Area (Phase 1 grammar/lexer + Phase 2 checks and quadruples) |
 |---|---|---|
@@ -11,7 +11,7 @@ Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall
 | Mohamed Reda Mohamed Osman | 1220142 | Statements and expressions: their grammar, type checks, quadruple generator core, statement/expression and conversion quadruples |
 | Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes, objects, syntax errors: their grammar, error recovery and messages, class checks, extra checks, class/object quadruples, quad VM |
 
-Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/architecture/HLD.md) (`docs/architecture/HLD.md` in the repository).
+Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/ws/design/HLD.md) (`docs/ws/design/HLD.md` in the repository).
 
 | Phase | Due | Status |
 |---|---|---|
@@ -27,7 +27,7 @@ Welcome! Everything is built and tested. Your job is to **own and be able to def
 
 ```sh
 git clone https://github.com/3essawyy/Lex-YACC && cd Lex-YACC
-# WSL / Linux (see docs/SystemGuides/SG-001-setup-and-build.md for the full guide)
+# WSL / Linux (see docs/ws/guides.md for the full guide)
 sudo apt install -y flex bison g++ make python3
 make            # -> ./nova
 make test       # expect: 36/36 passed
@@ -44,7 +44,7 @@ Two branches matter:
 
 ### 2. Find your slice
 
-Each person owns one language area **in both phases**. The split is measured to be equal per phase; the full table with file and function names is in [docs/modules/README.md](docs/modules/README.md).
+Each person owns one language area **in both phases**. The split is measured to be equal per phase; the full table with file and function names is in [docs/ws/study.md](docs/ws/study.md).
 
 | You | Slice | Phase 1: read | Phase 2: read | Your tests | Defense notes ("Explain it" sections) |
 |---|---|---|---|---|---|
@@ -53,19 +53,19 @@ Each person owns one language area **in both phases**. The split is measured to 
 | Mohamed Reda | Statements and expressions | `parser.y` rules `stmt` … `arg_list` (precedence levels, dangling else) | expression/statement checks in `src/semantic.cpp`, core + statement/expression quads in `src/quads.cpp` | `valid/02 03`, `invalid/01 02 10 13`, `semantic/02`, `run/01 02` | T-005, T-009, T-010 |
 | Mohamed Ashraf | Classes, objects, syntax errors | `parser.y` rules `class_decl` … `ctor_def`, every `error` rule, `yyreport_syntax_error`; `src/diag.*` | class checks and extra checks in `src/semantic.cpp`, class quads in `src/quads.cpp`, `tools/quadvm.py` | `valid/06`, `invalid/06 07 08 09 11`, `semantic/04 06`, `run/04` | T-005, T-007, T-009, T-010 |
 
-Task files are in [docs/tasks/closed/](docs/tasks/closed/). The language spec is [docs/architecture/HLD.md](docs/architecture/HLD.md) and the architecture diagram is [docs/architecture/architecture.png](docs/architecture/architecture.png).
+The "Explain it" notes are in [docs/ws/study.md](docs/ws/study.md). The language spec is [docs/ws/design/HLD.md](docs/ws/design/HLD.md) and the architecture diagram is [docs/ws/design/architecture.png](docs/ws/design/architecture.png).
 
 ### 3. Review your bit (checklist)
 
 - [ ] Read your Phase 1 rules and your Phase 2 functions. Can you explain each one in two sentences?
 - [ ] Run your tests: `./nova tests/<folder>/<file>`. Add `--tokens`, `--symbols` or `--quads` to see each stage.
 - [ ] Try to break it: write 3 small programs in your area (one valid, one with a syntax error, one with a semantic error) and check the output makes sense. If you find a bug, write it down with the program (don't fix it silently).
-- [ ] Read your "Explain it" sections and the decisions behind your area ([docs/decisions/](docs/decisions/): ADR-003 language, ADR-005 zero conflicts, ADR-006 semantic rules, ADR-007 quadruples, ADR-008 GUI).
+- [ ] Read your "Explain it" sections and the decisions behind your area ([docs/ws/decisions.md](docs/ws/decisions.md): ADR-003 language, ADR-005 zero conflicts, ADR-006 semantic rules, ADR-007 quadruples, ADR-008 GUI).
 - [ ] Practice the two questions the TA is most likely to ask you: *"show me where X is handled"* and *"what happens if I write Y?"*
 
 ### 4. Compare with last semester's work
 
-A friend's Spring 2026 project (full mark, lost some bonus marks; **their brief had no classes**) is in [docs/RefrenceDocs/previous-semester/Compilers-Project.zip](docs/RefrenceDocs/previous-semester/Compilers-Project.zip). The full comparison, topic by topic with which side we took and why, is [docs/reports/comparison-previous-semester.md](docs/reports/comparison-previous-semester.md).
+A friend's Spring 2026 project (full mark, lost some bonus marks; **their brief had no classes**) is in [docs/source-of-truth/previous-semester/Compilers-Project.zip](docs/source-of-truth/previous-semester/Compilers-Project.zip). The full comparison, topic by topic with which side we took and why, is at the end of [docs/ws/study.md](docs/ws/study.md).
 
 | You | Read these sections of the comparison | Look at these files in their zip |
 |---|---|---|
@@ -81,7 +81,7 @@ To run theirs yourself (WSL, in a separate folder): `unzip Compilers-Project.zip
 ### 5. Team rules
 
 - Work on `main`, commit messages `T-NNN: summary` or `docs: …`; keep `make` at **0 bison conflicts** and `make test` green before every commit.
-- A syntax change updates `docs/architecture/HLD.md` in the same commit.
+- A syntax change updates `docs/ws/design/HLD.md` in the same commit.
 - Tell Yousef before pushing anything that changes behaviour. Don't touch `phase1-submission` (it's the hand-in).
 - Questions or bugs: write them in the team chat with the file, the program you ran, and the output.
 <!-- team-end -->
@@ -193,4 +193,4 @@ make test        # or: python3 tests/run_tests.py
 | `generated/` | *(zip only)* bison/flex output, for building without flex/bison |
 | `tests/` | Test programs |
 | `Makefile` | `make`, `make test`, `make run F=file`, `make dist`, `make clean` |
-| `docs/` | *(repository only)* design decisions, report, tasks, guides |
+| `docs/` | *(repository only)* report, brief, design, decisions, study notes |

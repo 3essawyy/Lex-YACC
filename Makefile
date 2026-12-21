@@ -49,7 +49,7 @@ test: $(TARGET)
 # Only this phase's zip is replaced; other files in dist/ are left alone.
 DIST_NAME := Nova-Phase2
 DIST_DIR  := $(BUILD)/$(DIST_NAME)
-REPORT    := docs/reports/Nova-Report.docx
+REPORT    := docs/Report.docx
 
 dist: $(TARGET)
 	rm -rf $(DIST_DIR) dist/$(DIST_NAME).zip
@@ -57,10 +57,11 @@ dist: $(TARGET)
 	cp -r src tests Makefile README.md $(DIST_DIR)/
 	cp gui/nova_gui.py $(DIST_DIR)/gui/
 	cp tools/quadvm.py $(DIST_DIR)/tools/
-	cp docs/architecture/HLD.md $(DIST_DIR)/LANGUAGE.md
-	cp docs/architecture/architecture.png $(REPORT) $(DIST_DIR)/
+	cp docs/ws/design/HLD.md $(DIST_DIR)/LANGUAGE.md
+	cp docs/ws/design/architecture.png $(DIST_DIR)/
+	cp $(REPORT) $(DIST_DIR)/Nova-Report.docx
 	find $(DIST_DIR) -name __pycache__ -prune -exec rm -rf {} +
-	sed -i 's#(docs/architecture/HLD.md)#(LANGUAGE.md)#' $(DIST_DIR)/README.md
+	sed -i 's#(docs/ws/design/HLD.md)#(LANGUAGE.md)#' $(DIST_DIR)/README.md
 	sed -i '/<!-- team-start/,/<!-- team-end -->/d' $(DIST_DIR)/README.md
 	cp $(GEN_PARSER) $(GEN_LEXER) $(DIST_DIR)/generated/
 	cd $(BUILD) && python3 -m zipfile -c ../dist/$(DIST_NAME).zip $(DIST_NAME)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds docs/reports/Nova-Report.docx from the Markdown report.
+"""Builds docs/Report.docx from the Markdown report.
 
     python tools/make_report.py          (needs: pip package python-docx)
 
@@ -16,7 +16,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "docs" / "reports" / "Nova-Report.md"
+SOURCE = ROOT / "docs" / "ws" / "report" / "Nova-Report.md"
 INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\*\([^)]*\)\*)")
 NAVY = RGBColor(0x1F, 0x38, 0x64)
 
@@ -120,7 +120,7 @@ def build():
 
     document.core_properties.title = "Nova Compiler: Project Report"
     document.core_properties.author = "Nova team"
-    out = SOURCE.with_suffix(".docx")
+    out = ROOT / "docs" / "Report.docx"
     document.save(out)
     print("wrote", out.relative_to(ROOT))
 

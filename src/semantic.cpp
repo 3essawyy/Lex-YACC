@@ -1,4 +1,4 @@
-// semantic.cpp - the semantic analyzer. Rules: docs/decisions/ADR-006.
+// semantic.cpp - the semantic analyzer. Rules: docs/ws/decisions.md (ADR-006).
 //
 // Two passes over the tree:
 //   1. declare every class, class member and function, so they can be used

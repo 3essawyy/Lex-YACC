@@ -2,7 +2,7 @@
 
 **CMP(N)403 Languages and Compilers, Cairo University, Fall 2026**
 
-**Team** (each member owns one language area in both phases; details in `docs/modules/README.md` in the repository):
+**Team** (each member owns one language area in both phases; details in `docs/ws/study.md` in the repository):
 
 | Name | ID | Area (Phase 1 grammar/lexer + Phase 2 checks and quadruples) |
 |---|---|---|
@@ -28,7 +28,7 @@ Nova is a small C/C++-style language with classes. The compiler reads a source f
 | Driver | `src/main.cpp` | Runs the stages and prints the results |
 | GUI (bonus) | `gui/nova_gui.py` | Editor with tables for quadruples, symbols and errors |
 
-![Architecture](../architecture/architecture.png)
+![Architecture](../design/architecture.png)
 
 ## 2. Tools and technologies
 

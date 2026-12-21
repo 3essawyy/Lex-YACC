@@ -1,6 +1,6 @@
 # Nova: high-level design
 
-The language specification: what the lexer and parser accept. Decisions behind it: [ADR-003](../decisions/ADR-003-language-design.md) (language), [ADR-004](../decisions/ADR-004-ast-for-phase2.md) (AST), [ADR-006](../decisions/ADR-006-semantic-rules.md) (semantic rules), [ADR-007](../decisions/ADR-007-quadruples.md) (quadruples), [ADR-005](../decisions/ADR-005-zero-conflicts.md) (zero conflicts). Requirements: [REQ-requirements.md](../RefrenceDocs/REQ-requirements.md).
+The language specification: what the lexer and parser accept. Decisions behind it: [ADR-003](../decisions.md) (language), [ADR-004](../decisions.md) (AST), [ADR-006](../decisions.md) (semantic rules), [ADR-007](../decisions.md) (quadruples), [ADR-005](../decisions.md) (zero conflicts). Requirements: [REQ-requirements.md](../../source-of-truth/REQ-requirements.md).
 
 > Status: implemented (Phase 1 and 2, 0 conflicts). Change this file and `src/` together.
 
@@ -266,7 +266,7 @@ The grammar is deliberately permissive where a context-free rule cannot decide. 
 - Non-constant or duplicate `case` labels.
 - All REQ-20…REQ-27 checks (types, declarations, initialization, classes, members, arguments).
 
-Typing, scoping and object rules: [ADR-006](../decisions/ADR-006-semantic-rules.md) (summarized in the report).
+Typing, scoping and object rules: [ADR-006](../decisions.md) (summarized in the report).
 
 ## 7. Not supported (by choice)
 
@@ -303,9 +303,9 @@ With any lexical or syntax error the semantic pass is skipped.
 | REQ-07 classes, fields, methods | `class_decl` (4.3) | `tests/valid/06_classes.nv` |
 | REQ-08 objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/06_classes.nv` |
 | REQ-09 constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/06_classes.nv` |
-| REQ-13, REQ-28 quadruples, conversions | [ADR-007](../decisions/ADR-007-quadruples.md) | `tests/run/` |
+| REQ-13, REQ-28 quadruples, conversions | [ADR-007](../decisions.md) | `tests/run/` |
 | REQ-14 syntax error handler | 8 | `tests/invalid/11_many_errors.nv`, `13_missing_semicolon_at_end.nv` |
 | REQ-10 lexical errors | 3.4 | `tests/invalid/03`, `04`, `05`, `12_char_literals.nv` |
-| REQ-12, REQ-20…27, REQ-29 symbol table and checks | [ADR-006](../decisions/ADR-006-semantic-rules.md) | `tests/semantic/` |
+| REQ-12, REQ-20…27, REQ-29 symbol table and checks | [ADR-006](../decisions.md) | `tests/semantic/` |
 
 The TA discussion tests in `tests/ta/` are an extra sanity check (all 6 parse with the validated draft), not the spec.

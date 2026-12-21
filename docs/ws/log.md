@@ -1,0 +1,53 @@
+# Log: status, tasks and sessions
+
+The source of truth for status. Add new sessions at the top.
+
+## Status
+
+- **Phase 1:** handed in as tag `phase1-submitted` (branch `phase1-submission`). The old `phase1` checkpoint tag was removed; that commit is `bf5417b`.
+- **Phase 2:** built and verified. Submitting and tagging `phase2` are the user's.
+- **Open for the team:** review your slice ([study.md](study.md)) and ADR-006 … ADR-008 ([decisions.md](decisions.md)); confirm or swap the split; log what the TA asked at the Phase 1 discussion.
+
+## Tasks (all done)
+
+| ID | Task | Phase |
+|---|---|---|
+| T-001 | Repo and docs scaffold, requirements, ADRs | 1 |
+| T-002 | Toolchain (WSL flex/bison) and Makefile | 1 |
+| T-003 | Language spec: tokens and grammar | 1 |
+| T-004 | Lexer `src/lexer.l` | 1 |
+| T-005 | Parser `src/parser.y` and driver | 1 |
+| T-006 | Phase 1 submission pack (`make dist`) | 1 |
+| T-007 | Syntax tree and syntax error recovery | 2 |
+| T-008 | Symbol table | 2 |
+| T-009 | Semantic analyzer | 2 |
+| T-010 | Quadruple generation and driver output | 2 |
+| T-011 | Tests and verification tools | 2 |
+| T-012 | GUI (bonus) | 2 |
+| T-013 | Report and submission zip | 2 |
+
+The defense notes of each task are in [study.md](study.md).
+
+## Sessions
+
+### S005 (2026-12-21): last-semester features, docs compressed
+- Added a warning for functions that are never called (`main` and methods exempt) and syntax highlighting in the GUI. 36/36 tests.
+- Compared again with the friend's project: we lack only pseudo-assembly output (not in the brief), cosmetic GUI items and `**`.
+- Docs reorganised to `source-of-truth/` + `ws/`, the layout of the NNP, GATP and Kairos projects. The old files are in git history before this commit.
+
+### S004 (2026-11-30): Phase 1 finalized, compared with last semester
+- Audited against a friend's Spring 2026 submission ([study.md](study.md)).
+- Phase 1 finalized on `phase1-submission` (worktree `../Lex-YACC-phase1`): error recovery, `--tokens`, custom error reporter with a `missing ';'` rule, `1e5` floats, char literal errors. Ported to `main` too.
+- The missing-`;` rule fires only when a `;` would fit, the previous token can end a statement, and the bad token is on a later line or is end of input. `tests/invalid/10` caught the first, looser version.
+- A never-initialized variable stays an **error**. Work split into four equal slices.
+
+### S003 (2026-11-30): Phase 2 built
+- T-007 … T-013, all bonuses. Semantic rules, quadruple format and GUI (ADR-006 … 008) were chosen while the user was away.
+- `tests/ta/test6.txt` is now rejected on purpose: it passes the never-initialized `y`.
+
+### S002 (2026-11-28): architecture diagram
+- `architecture.drawio` is the source; the PNG is committed beside it. Re-export after changes: `draw.io.exe -x -f png --scale 2 --border 20 -o architecture.png architecture.drawio`.
+
+### S001 (2026-11-27): kickoff and Phase 1
+- Design interview (ADR-001 … 005), scaffold, T-001 … T-006.
+- Writing files through shell heredocs collapsed backslashes and broke a lexer regex: use the editor tools.
