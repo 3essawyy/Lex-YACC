@@ -122,6 +122,7 @@ The **Explain it** notes for each task are below.
   - *Definitely vs possibly assigned?* On every path vs on some path: error vs warning.
   - *How is `if/else` merged?* Definite = intersection of both branches, possible = union.
   - *How do you check method arguments?* Count between required and total parameters, then each type must be convertible.
+  - *Why is `main` exempt from the unused-function warning?* Nothing in Nova calls it automatically, but the TA samples define it out of C habit. Methods are exempt too: they are the class's interface.
   - *What is name equivalence here?* Two class types are the same only if they have the same name; a subclass converts to its base.
 
 ### T-010: Quadruple generation
@@ -272,7 +273,7 @@ The hash table is a fair point for them (O(1) lookup), but at course-sized progr
 | Redeclaration (REQ-20) | yes (variables, functions, parameters, for-init) | yes (also members, classes) |
 | Improper type usage (REQ-21) | only "logical operators require int/float/bool"; otherwise converts silently | strict typing ([ADR-006](decisions.md)): no bool/number mixing, narrowing is an error |
 | Used before initialized (REQ-22) | **no** | yes, path-sensitive: never assigned = error, maybe assigned = warning |
-| Unused variables (REQ-22) | warning (variables, functions) | warning (variables, constants, objects, parameters) |
+| Unused variables (REQ-22) | warning (variables, functions) | warning (variables, constants, objects, parameters, functions except `main`) |
 | Classes (REQ-23 … REQ-27) | n/a (no classes) | duplicate/undeclared class, undeclared attribute/method, attribute type, method argument count and types |
 | Argument count/types | yes (functions) | yes (functions, methods, constructors, defaults) |
 | Extras (bonus REQ-29) | const assignment, const without initializer, break/continue/return placement, void misuse, missing return | all of those, plus `case` duplicates and constant-ness, division by zero by a constant, `this` outside a class, access to private members, … |
@@ -283,7 +284,7 @@ The hash table is a fair point for them (O(1) lookup), but at course-sized progr
 |---|---|---|
 | Type-conversion quads (REQ-28) | Partial: on declarations only, not in expressions (bug 4) | `ITOF` (and `ITOC`/`CTOI` for char) wherever an operator or assignment needs a widening; narrowing is a type error, so no `FTOI` |
 | Extra semantic checks (REQ-29) | Several | Several, more |
-| GUI (REQ-15) | Tkinter, about 600 lines | Tkinter, about 250 lines ([ADR-008](decisions.md)) |
+| GUI (REQ-15) | Tkinter, about 600 lines | Tkinter with syntax highlighting, about 280 lines ([ADR-008](decisions.md)) |
 | Constructors (REQ-09) | n/a | Yes |
 | Pseudo-assembly (`output.asm`) | Yes | No: not in the brief, so it is not listed as a bonus. Optional idea only if time is left |
 
