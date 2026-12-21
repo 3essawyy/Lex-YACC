@@ -355,8 +355,7 @@ FUNC Shape.<init> · SETF 0 sides this · ...
 Recovery: `int x = 1` / `x = 2;` / `int y = (3 + ;` reports line 1 "missing ';'" and line 3 "unexpected ';'" in one run.
 
 **Likely questions**
-- *Where is `private` checked?* `canAccess`, for `obj.x` and `obj.f()`.
-- **Known gap:** a subclass method can still use a base class's private member by its **bare name** (`secret`, not `this.secret`), because that path never calls `canAccess`.
+- *Where is `private` checked?* `canAccess`: on `obj.x`, `obj.f()`, `new`, and on a bare name that resolves to a base class's member (`secret` inside a subclass).
 - *Why is a missing `;` noticed late?* The first impossible token is on the next line; the message is moved back.
 - *Why no semantic errors after a syntax error?* The tree is incomplete and would give false errors.
 - *GUI?* Tkinter, standard library. It runs the real `nova` and parses its tables, so a change in the printed format must be matched there.

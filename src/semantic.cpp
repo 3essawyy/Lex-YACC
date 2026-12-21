@@ -673,6 +673,7 @@ private:
             error(e->line, "function " + q(e->name) + " used without calling it");
             return ERROR_TYPE;
         }
+        canAccess(s, e->line);                // a base class's private member
         useValue(s, e->line);
         return s->type;
     }
@@ -721,6 +722,8 @@ private:
                 f->reads++;
                 error(callee->line, q(callee->name) + " is not a function");
                 f = nullptr;
+            } else {
+                canAccess(f, callee->line);
             }
         } else if (callee->kind == Kind::Member) {
             std::string cls = objectType(callee);
@@ -873,6 +876,7 @@ private:
                 return t->etype = ERROR_TYPE;
             }
             t->sym = s;
+            canAccess(s, t->line);
             if (reads) useValue(s, t->line);
         } else if (t->kind == Kind::Member) {
             std::string cls = objectType(t);

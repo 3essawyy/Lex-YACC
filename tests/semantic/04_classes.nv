@@ -3,6 +3,7 @@ class A {
     int x;
     private int secret;
     int get() { return x + secret; }
+    private int hidden() { return secret; }
 }
 class A { }                 // expect-error: duplicate declaration of class 'A'
 class B : Missing { }       // expect-error: undeclared base class 'Missing'
@@ -29,3 +30,10 @@ fresh.x = 1;                // expect-error: 'fresh' is used before being initia
 C c = new C();              // expect-warning: object 'c' is never used
 c = a;                      // expect-error: type mismatch
 print(a);                   // expect-error: cannot print a value of type A
+class D : A {               // a subclass cannot use private members by bare name either
+    int peek() { return secret; }           // expect-error: 'secret' is private in class 'A'
+    void poke() { secret = 1; }             // expect-error: 'secret' is private in class 'A'
+    void bump() { secret++; }               // expect-error: 'secret' is private in class 'A'
+    int call() { return hidden(); }         // expect-error: 'hidden' is private in class 'A'
+    int ok() { return x + get(); }          // public members are still usable
+}

@@ -38,7 +38,7 @@ The defense notes of each task are in [study.md](study.md).
 ### S006 (2026-12-21): new work split
 - [study.md](study.md) rewritten: shared base + four parts by language feature (ADR-009). Examples and exercise answers were run.
 - Team table updated in README and report; report and zip rebuilt.
-- **Found, not fixed:** a subclass method can use a base class's private member by its bare name (`secret`, not `this.secret`); `identifier`, `target` and `call` never call `canAccess` for it. Against ADR-006.
+- Fixed: a subclass method could use a base class's private member by its bare name. `identifier`, `target` and `call` now call `canAccess`; 5 lines added to `tests/semantic/04`. 36/36 tests, `difftest.py` clean, zip rebuilt.
 
 ### S005 (2026-12-21): last-semester features, docs compressed
 - Added a warning for functions that are never called (`main` and methods exempt) and syntax highlighting in the GUI. 36/36 tests.
