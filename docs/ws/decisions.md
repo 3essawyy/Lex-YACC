@@ -75,3 +75,9 @@ Check against the intermediate-code lecture once given. Full list in the [report
 - `gui/nova_gui.py`, standard library only; sends source on stdin and parses the output. Uses `nova.exe` on Windows, else `./nova` through WSL.
 - The GUI depends on the printed table formats: change `symtab.cpp` / `quads.cpp` and its patterns together.
 - Rejected: Qt or web (extra installs on the grading machine).
+
+## ADR-009: Study split by language feature (2026-12-21)
+- A shared base, then four parts: declarations and functions; expressions; control flow; classes and syntax errors. Each runs from grammar rule to quadruple ([study.md](study.md)).
+- Parts meet only through the shared functions listed in the base. No separate Phase 1 split: Phase 1 was submission only.
+- Replaces the split of 2026-11-30.
+- Rejected: splitting by compiler stage (each stage needs the one before it).

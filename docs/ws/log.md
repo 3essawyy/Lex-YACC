@@ -6,7 +6,7 @@ The source of truth for status. Add new sessions at the top.
 
 - **Phase 1:** handed in as tag `phase1-submitted` (branch `phase1-submission`). The old `phase1` checkpoint tag was removed; that commit is `bf5417b`.
 - **Phase 2:** built and verified. Submitting and tagging `phase2` are the user's.
-- **Open for the team:** review your slice ([study.md](study.md)) and ADR-006 … ADR-008 ([decisions.md](decisions.md)); confirm or swap the split; log what the TA asked at the Phase 1 discussion.
+- **Open for the team:** study the base and your part ([study.md](study.md)) and ADR-006 … ADR-008 ([decisions.md](decisions.md)); confirm the owners; log what the TA asked at the Phase 1 discussion.
 - **Open for Phase 2 hand-in:**
   - Ask the friend which bonuses were credited, especially whether the pseudo-assembly counted.
   - Prepare one demo file per bonus and a 1-minute "why a syntax tree" answer (comparison in [study.md](study.md)).
@@ -34,6 +34,11 @@ The source of truth for status. Add new sessions at the top.
 The defense notes of each task are in [study.md](study.md).
 
 ## Sessions
+
+### S006 (2026-12-21): new work split
+- [study.md](study.md) rewritten: shared base + four parts by language feature (ADR-009). Examples and exercise answers were run.
+- Team table updated in README and report; report and zip rebuilt.
+- **Found, not fixed:** a subclass method can use a base class's private member by its bare name (`secret`, not `this.secret`); `identifier`, `target` and `call` never call `canAccess` for it. Against ADR-006.
 
 ### S005 (2026-12-21): last-semester features, docs compressed
 - Added a warning for functions that are never called (`main` and methods exempt) and syntax highlighting in the GUI. 36/36 tests.

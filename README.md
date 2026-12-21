@@ -2,14 +2,14 @@
 
 Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall 2026.
 
-**Team** (each member owns one language area in both phases; details in `docs/ws/study.md` in the repository):
+**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple; details in `docs/ws/study.md` in the repository):
 
-| Name | ID | Area (Phase 1 grammar/lexer + Phase 2 checks and quadruples) |
+| Name | ID | Feature (grammar, semantic checks, quadruples) |
 |---|---|---|
-| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Front end and pipeline: lexer, driver, syntax tree, GUI, g++ differential test |
-| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: their grammar, symbol table, declaration/initialization checks, function quadruples, test runner, report build |
-| Mohamed Reda Mohamed Osman | 1220142 | Statements and expressions: their grammar, type checks, quadruple generator core, statement/expression and conversion quadruples |
-| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes, objects, syntax errors: their grammar, error recovery and messages, class checks, extra checks, class/object quadruples, quad VM |
+| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Control flow and constants: `if`, loops, `switch`, initialization paths, labels, constant folding; test runner, fuzzer |
+| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: symbol table, lookup, calls, default arguments, unused warnings |
+| Mohamed Reda Mohamed Osman | 1220142 | Expressions, types, assignment: type rules, conversions, expression quadruples; quad VM, g++ differential test |
+| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes and syntax errors: inheritance, access control, `new`, error recovery and messages; GUI |
 
 Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/ws/design/HLD.md) (`docs/ws/design/HLD.md` in the repository).
 
@@ -42,26 +42,26 @@ Two branches matter:
 | `main` | Phase 2 (everything) | default |
 | `phase1-submission` | The Phase 1 hand-in (lexer + parser only, plus error recovery and `--tokens`) | `git switch phase1-submission`, then `make && make test` (26/26), then `git switch main` |
 
-### 2. Find your slice
+### 2. Study
 
-Each person owns one language area **in both phases**. The split is measured to be equal per phase; the full table with file and function names is in [docs/ws/study.md](docs/ws/study.md).
+[docs/ws/study.md](docs/ws/study.md) has one **base** that all four learn, then one self-contained part each: its rules and functions, a traced example, likely TA questions and a "change this" exercise.
 
-| You | Slice | Phase 1: read | Phase 2: read | Your tests | Defense notes ("Explain it" sections) |
-|---|---|---|---|---|---|
-| Yousef | Front end and pipeline | `src/lexer.l`, `yylex` at the end of `src/parser.y`, `src/main.cpp` | `src/ast.*`, the actions in `src/parser.y`, `gui/nova_gui.py`, `tools/difftest.py` | `invalid/03 04 05 12` | T-004, T-007, T-012 |
-| Ahmed | Declarations, scopes, functions | `parser.y` rules `program` … `param`, `block`, `stmt_list`, `for_init`; `tests/run_tests.py` | `src/symtab.*`, `src/types.hpp`, declaration/initialization parts of `src/semantic.cpp`, function quads in `src/quads.cpp` | `valid/01 04 05 07`, `semantic/01 03 05`, `run/03` | T-003, T-008, T-009 |
-| Mohamed Reda | Statements and expressions | `parser.y` rules `stmt` … `arg_list` (precedence levels, dangling else) | expression/statement checks in `src/semantic.cpp`, core + statement/expression quads in `src/quads.cpp` | `valid/02 03`, `invalid/01 02 10 13`, `semantic/02`, `run/01 02` | T-005, T-009, T-010 |
-| Mohamed Ashraf | Classes, objects, syntax errors | `parser.y` rules `class_decl` … `ctor_def`, every `error` rule, `yyreport_syntax_error`; `src/diag.*` | class checks and extra checks in `src/semantic.cpp`, class quads in `src/quads.cpp`, `tools/quadvm.py` | `valid/06`, `invalid/06 07 08 09 11`, `semantic/04 06`, `run/04` | T-005, T-007, T-009, T-010 |
+| You | Your part |
+|---|---|
+| Ahmed | [1: declarations, scopes, functions](docs/ws/study.md#part-1-declarations-scopes-functions) |
+| Mohamed Reda | [2: expressions, types, assignment](docs/ws/study.md#part-2-expressions-types-assignment) |
+| Yousef | [3: control flow and constants](docs/ws/study.md#part-3-control-flow-and-constants) |
+| Mohamed Ashraf | [4: classes and syntax errors](docs/ws/study.md#part-4-classes-and-syntax-errors) |
 
-The "Explain it" notes are in [docs/ws/study.md](docs/ws/study.md). The language spec is [docs/ws/design/HLD.md](docs/ws/design/HLD.md) and the architecture diagram is [docs/ws/design/architecture.png](docs/ws/design/architecture.png).
+The language spec is [docs/ws/design/HLD.md](docs/ws/design/HLD.md) and the architecture diagram is [docs/ws/design/architecture.png](docs/ws/design/architecture.png).
 
 ### 3. Review your bit (checklist)
 
-- [ ] Read your Phase 1 rules and your Phase 2 functions. Can you explain each one in two sentences?
+- [ ] Read the base, then your part with the code open. Can you explain each of your functions in two sentences?
 - [ ] Run your tests: `./nova tests/<folder>/<file>`. Add `--tokens`, `--symbols` or `--quads` to see each stage.
-- [ ] Try to break it: write 3 small programs in your area (one valid, one with a syntax error, one with a semantic error) and check the output makes sense. If you find a bug, write it down with the program (don't fix it silently).
-- [ ] Read your "Explain it" sections and the decisions behind your area ([docs/ws/decisions.md](docs/ws/decisions.md): ADR-003 language, ADR-005 zero conflicts, ADR-006 semantic rules, ADR-007 quadruples, ADR-008 GUI).
-- [ ] Practice the two questions the TA is most likely to ask you: *"show me where X is handled"* and *"what happens if I write Y?"*
+- [ ] Try to break it: write 3 small programs in your area (one valid, one with a syntax error, one with a semantic error). If you find a bug, write it down with the program (don't fix it silently).
+- [ ] Do your "change this" exercise before opening the answer.
+- [ ] Read the decisions behind your area ([docs/ws/decisions.md](docs/ws/decisions.md)).
 
 ### 4. Compare with last semester's work
 
@@ -69,10 +69,10 @@ A friend's Spring 2026 project (full mark, lost some bonus marks; **their brief 
 
 | You | Read these sections of the comparison | Look at these files in their zip |
 |---|---|---|
-| Yousef | 2.1 Lexer, 3.1 Architecture, 3.5 GUI, 3.6 Tooling | `lexer.l`, `gui.py`, `makefile` |
-| Ahmed | 2.2 (functions, declarations), 3.3 Symbol table, 3.4 (initialization, unused), bug 3 in 3.2 | `Include/SymbolTable.h`, `Source/SymbolTable.c`, `Source/Parameter.c` |
-| Mohamed Reda | 2.2 (precedence, statements), 3.2 bugs 1, 2, 4, 3.5 conversions | `parser.y` (expression and loop rules), `Source/Quadruple.c` |
-| Mohamed Ashraf | 2.3 Syntax errors, 3.4 (extra checks), 3.5 bonuses (theirs has no classes: our class work is all new) | `parser.y` (`error` rules), `Source/ErrorHandler.c`, `Source/WarningHandler.c` |
+| Yousef | 2.2 (statements), 3.1 Architecture, bug 2 in 3.2, 3.6 Tooling | `parser.y` (loop rules), `Source/Quadruple.c`, `makefile` |
+| Ahmed | 2.2 (functions, declarations), 3.3 Symbol table, 3.4 (initialization, unused), bugs 3 and 5 in 3.2 | `Include/SymbolTable.h`, `Source/SymbolTable.c`, `Source/Parameter.c` |
+| Mohamed Reda | 2.2 (precedence, assignment), bugs 1, 4, 6 in 3.2, 3.5 conversions | `parser.y` (expression rules), `Source/Quadruple.c` |
+| Mohamed Ashraf | 2.3 Syntax errors, 3.4 (classes), 3.5 (constructors, GUI) | `parser.y` (`error` rules), `Source/ErrorHandler.c`, `gui.py` |
 
 To run theirs yourself (WSL, in a separate folder): `unzip Compilers-Project.zip && cd Compilers-Project && mkdir -p exe && bison -d parser.y && flex lexer.l && gcc -w -IInclude parser.tab.c lex.yy.c Source/*.c -o exe/compiler -lm`, then `./exe/compiler prog.txt` (it writes `exe/quadruples.txt`). Their syntax differs: functions are `function int f(int a) { … }`, and `if`/`while` bodies need braces.
 

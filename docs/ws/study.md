@@ -2,71 +2,365 @@
 
 ## Who owns what
 
-Four slices; each member owns one language area in **both** phases and should explain it from token to quadruple. Proposed 2026-11-30, swap freely but keep sizes level. Size = non-blank lines of code and tests.
+Everyone learns the **base**. Then each member owns one language feature, from grammar rule to semantic check to quadruple, so nobody has to study another part first.
 
-| Member (ID) | Phase 1: lexer + parser | Phase 2: symbols, checks, quads | Size P1 / P2 |
-|---|---|---|---|
-| Yousef Mohamed Elessawy Elnaqieb (1220300) | `lexer.l`; `--tokens` wrapper (`yylex` in `parser.y` epilogue); `main.cpp`; tests `invalid/03 04 05 12` | `ast.*` and parser actions; driver output; `gui/nova_gui.py`; `tools/difftest.py` | 210 / 690 |
-| Ahmed Sameh Salah Moselhi (4230138) | rules `program` … `param`, `block`, `stmt_list`, `for_init`; `tests/run_tests.py`; tests `valid/01 04 05 07` | `symtab.*`, `types.hpp`; names, initialization, unused; function checks and quads; `tools/make_report.py`. In `semantic.cpp`: `Flow`, `declareFunctions`, `checkParams`, `functionBody`, `declaration`, `returnStatement`, `lookup`, `useValue`, `identifier`, `unusedWarnings`. In `quads.cpp`: `function`, `call`, `arguments` | 240 / 640 |
-| Mohamed Reda Mohamed Osman (1220142) | rules `stmt` (not the `error` ones), `expr_opt`, `case_list`, `case_clause`, `expr` … `arg_list`; `%expect 0`; tests `valid/02 03`, `invalid/01 02 10 13` | type rules; quad core, statements, expressions, conversions; `tools/fuzz.py`. In `semantic.cpp`: `statement`, loops, `condition`, `convertible`, `typeOf`, `binaryOp`, `unaryOp`, `target`, `assignment`, `incDec` | 210 / 690 |
-| Mohamed Ashraf Mohamed Karamallah (4230167) | rules `class_decl` … `ctor_def`, every `error` rule, `yyreport_syntax_error`, `diag.*`; tests `valid/06`, `invalid/06 07 08 09 11` | class checks, `switch` labels, constant folding, division by zero; class quads; `tools/quadvm.py`. In `semantic.cpp`: `declareClasses` … `declareCtor`, `classBody`, `canAccess`, `objectType`, `member`, `creation`, `switchStatement`, `caseLabel`, `isZero`. In `quads.cpp`: `describeClass`, `classCode`, `field`, `creation` | 220 / 680 |
+| Part | Feature | Owner (ID) | Hardest idea | Extra to demo |
+|---|---|---|---|---|
+| [Base](#base-all-four) | pipeline, lexer, parsing, shared data | everyone | shift/reduce | build and run |
+| [1](#part-1-declarations-scopes-functions) | declarations, scopes, functions | Ahmed Sameh Salah Moselhi (4230138) | scope lookup, default arguments | |
+| [2](#part-2-expressions-types-assignment) | expressions, types, assignment | Mohamed Reda Mohamed Osman (1220142) | conversions, `x + x++` | quad VM, g++ comparison |
+| [3](#part-3-control-flow-and-constants) | `if`, loops, `switch`, constants | Yousef Mohamed Elessawy Elnaqieb (1220300) | "initialized on every path?" | tests, fuzzer |
+| [4](#part-4-classes-and-syntax-errors) | classes, syntax errors | Mohamed Ashraf Mohamed Karamallah (4230167) | dispatch, `error` recovery | GUI |
 
-Everyone: Phase 2 tests and report sections for their own slice.
+**How to study (about 3 hours each):** base first, then your part with the code open. Run your example, predict the output before reading it, then do your "change this" exercise without looking at the answer.
 
-## Explain it
+## Base (all four)
 
-### Build and packaging (T-002, T-006, T-013)
-- `make` runs bison → flex → g++; generated files go to `build/`. Compiled as C++ for the Phase 2 data structures.
-- *Why does the lexer depend on the parser?* Bison defines the token numbers (`%token`) in `parser.tab.hpp`.
-- `make dist` zips the hand-in, including `generated/` so the grader needs no flex/bison.
-- *Can it build on Windows?* `g++ -std=c++17 -Igenerated -Isrc -o nova generated/parser.tab.cpp generated/lex.yy.cpp src/*.cpp`
-- The report is Markdown (reviewable in git), turned into `docs/Report.docx` by `tools/make_report.py`.
+### Pipeline ([main.cpp](../../src/main.cpp))
 
-### Language spec (T-003, [HLD.md](design/HLD.md): §3 tokens, §4 grammar, §5 conflicts, §6 deferred checks)
-- One nonterminal per precedence level (`E → E + T | T`), so precedence is visible in the grammar.
-- *`Point p;` vs `p = 3;`?* One token of lookahead after the first ID: another ID means it was a type name.
-- *Dangling else?* `%precedence IFX` below `ELSE`, so `else` shifts onto the nearest `if`.
-- *Why is the assignment target a `unary_expr`?* So `p.x = 1` and `this.x = 1` parse in LALR(1); assignability is checked in Phase 2.
-- *Declarations anywhere?* C++ style, a superset of the brief's "beginning of blocks".
+| Step | File | In → out |
+|---|---|---|
+| 1. Lexer | `lexer.l` | characters → tokens |
+| 2. Parser | `parser.y` | tokens → syntax tree |
+| 3. Semantic analysis | `semantic.cpp`, `symtab.cpp` | tree → checked tree + symbol table |
+| 4. Code generation | `quads.cpp` | checked tree → quadruples |
 
-### Lexer (T-004)
-- Keyword rules precede `{ID}`: longest match wins, ties go to the first rule, so `int` is INT and `integer` is ID. The same longest match keeps `<<=` whole.
-- Single-char operators return their own character, so the grammar writes `'+'`.
-- Block comments use an exclusive start condition (`%x COMMENT`).
-- Lexical errors are counted, not fatal; `main()` still fails.
-- `\r` is whitespace (Windows line ends). `42` gives `INT_LIT` with `yylval.ival = 42`. `%option yylineno` tracks lines.
+A lexical or syntax error stops before step 3, because the tree has holes. A semantic error prints the symbol table but no quadruples.
 
-### Parser (T-005)
-- Bottom-up LALR(1): shift pushes, reduce replaces a right side with its left side; success is reducing to `program`. Left recursion keeps the stack small.
-- *Why is a missing `;` noticed late?* The first impossible token is on the next line (the reporter moves the message back).
-- `%expect 0` fails the build on any conflict. `bison -v` writes every state to `parser.output`.
+### Build and run
 
-### Syntax tree and recovery (T-007)
-- Actions build nodes (`ast.hpp`) with a `kind` tag, so each pass is a `switch`; `@n` gives lines. A tree allows names used before their definition.
-- `error` is a pseudo-token: bison pops until a state accepts it, then discards to `;` or `}`. `yyerrok` re-enables messages (otherwise quiet for three shifts).
-- No semantic checks after a syntax error: the tree has holes.
+```sh
+make && make test                  # WSL; 36 tests
+./nova --tokens program.nv         # tokens, symbol table, quadruples
+```
 
-### Symbol table (T-008)
-- A tree of `Scope`s (name → `Symbol`), kept after closing so it can all be printed. `ClassInfo` links a class to its base.
-- Lookup walks `parent` pointers, so the nearest shadowing entry wins (quad name `x#2`); `findMember` follows base classes; `declare` rejects a duplicate in the same scope.
+`make` runs bison, then flex, then g++. The lexer is built after the parser because bison defines the token numbers in `parser.tab.hpp`.
 
-### Semantic analyzer (T-009)
-- Two passes: classes and functions first, then bodies in order. An `<error>` type stops cascades.
-- `convertible()` allows widening and records `castTo` for the quads.
-- Initialization is flow analysis: at a join, definite = intersection, possible = union. Never assigned is an error; assigned on some paths is a warning.
-- Arguments: count between required and total, then each type convertible.
-- Name equivalence: class types match by name; a subclass converts to its base.
-- *Why is `main` exempt from the unused-function warning?* Nothing calls it automatically, yet the TA samples define it. Methods are exempt as a class's interface.
+### Lexer ([lexer.l](../../src/lexer.l))
 
-### Quadruples (T-010)
-- Generated after checking, so types are known and nothing is backpatched. Each expression returns the place of its value.
-- `value()` adds `ITOF`/`CTOI`/`CTOF` from `castTo`; `protect()` copies a variable that later code may change (`x + x++`).
-- `switch`: all comparisons first, then bodies in order, so fall-through works. `&&`: jump over the right side if the left is false.
-- Default arguments become extra `PARAM`s at the call site. `CALLM obj m/n`: the object supplies `this`, its class picks the body.
+- Longest match wins; on a tie the earlier rule wins. So keywords sit above `{ID}`: `int` is a keyword, `integer` is an identifier, and `<<=` is one token.
+- A token with a value (literal, identifier) passes it to the parser in `yylval`. Single characters return their own code, so the grammar writes `'+'`.
+- Block comments use a start condition (`%x COMMENT`).
+- A bad character is reported and skipped, so one run shows every error.
 
-### Tests and GUI (T-011, T-012)
-- *How do you know the quadruples are right?* `quadvm.py` executes them against expected output, and `difftest.py` compares random programs with g++.
-- The GUI (Tkinter, standard library) runs the real `nova` on stdin and parses its output into tables; highlighting is one regular expression.
+### Parsing ([parser.y](../../src/parser.y))
+
+- Bison builds an LALR(1) parser. **Shift** pushes a token; **reduce** replaces a rule's right side with its left side. Success is reducing to `program`.
+- Precedence comes from one nonterminal per level (`add_expr → add_expr '+' mul_expr`). Left recursion means left associative; assignment recurses on the right.
+- **No conflicts:** `%expect 0` fails the build on any. Dangling `else` is settled by `%precedence IFX` / `ELSE`: `else` joins the nearest `if`.
+- Each action builds a tree node. A tree lets later passes use a class or function before its definition.
+
+### Shared data
+
+| Thing | What to know |
+|---|---|
+| `Node` ([ast.hpp](../../src/ast.hpp)) | `kind` + children. Semantic analysis adds `etype` (type), `castTo` (needed conversion), `constValue`, `sym`. Quads read them |
+| `Symbol`, `Scope` ([symtab.hpp](../../src/symtab.hpp)) | scopes form a tree; each maps names to symbols and points to its parent |
+| Quadruple | `Op, Arg1, Arg2, Result`; `$tN` is a temporary, `x#2` a second variable named `x` |
+| Errors (`diag.cpp`) | `report(kind, line, message)`; duplicates dropped, printed in line order |
+
+### What the shared functions give you
+
+The parts call each other only through these. Know what each returns; its inside belongs to its owner.
+
+| Function | Part | What it does |
+|---|---|---|
+| `lookup(name)` | 1 | the nearest symbol with that name, or none |
+| `useValue`, `identifier` | 1 | counts a read, reports use before initialization; returns the type |
+| `declaration`, `returnStatement`, `functionBody` | 1 | check a declaration, a `return`, a function |
+| `call`, `arguments`, `checkParams` | 1 | check a call or a parameter list; emit `PARAM` / `CALL` |
+| `expression(e)` | 2 | returns `e`'s type and stores it in `e->etype`; `<error>` means already reported |
+| `convertible`, `requireAssignable` | 2 | can this value go there? records `castTo` |
+| `value(e)`, `values(list)` | 2 | emit the quads for an expression; return where the result is |
+| `protect(place)`, `binary(op, a, b)` | 2 | copy a variable to a temporary; emit into a new temporary |
+| `statement`, `statements` | 3 | check or emit statements |
+| `constantOf(e)`, `isZero(e)` | 3 | the compile-time value, or "" |
+| `objectType`, `member`, `creation`, `canAccess` | 4 | `obj.x`, `new`, and the `private` check |
+
+### One example through all four steps
+
+```cpp
+float total = 2;
+total += 3 * 4;
+```
+
+```text
+ITOF   2      -     $t1       DIV/MUL bind tighter than +=
+DECL   float  -     total
+ASSIGN $t1    -     total
+MUL    3      4     $t2
+ITOF   $t2    -     $t3       int result widened to float
+ADD    total  $t3   $t4
+ASSIGN $t4    -     total
+HALT
+```
+
+### Likely questions for anyone
+
+- *Why flex and bison, and why C++?* Required tools; compiled as C++ for `std::string`, `map`, `vector`.
+- *Why a syntax tree instead of emitting quads in the parser?* Actions run in reduce order, not run order. A `while` condition would be emitted before its loop label.
+- *What is in the symbol table?* Name, kind, type, line, scope, initialized, reads, writes.
+- *What does your language not have?* Arrays, ternary, explicit casts, overloading.
+
+## Part 1: declarations, scopes, functions
+
+**Yours**
+- Grammar: `program` … `param`, `for_init`, `args_opt`, `arg_list`, the call rule in `postfix_expr`.
+- `semantic.cpp`: `declareFunctions`, `checkDeclaredType`, `checkReturnType`, `checkParams`, `functionBody`, `defaultValue`, `declaration`, `returnStatement`, `lookup`, `useValue`, `identifier`, `call`, `arguments`, `unusedWarnings`.
+- `quads.cpp`: `function`, `arguments`, `pass`, `call`. All of `symtab.cpp`.
+- Tests: `valid/01 04 05`, `semantic/01 03 05`, `run/03`.
+
+**How it works**
+1. Pass 1 declares every function, so a call may come before the definition. Variables have no such pass: declare before use.
+2. `lookup` walks from the current scope through `parent` pointers. The first hit wins, which is shadowing. The shadowing variable is `x#2` in the quads.
+3. `declare` refuses a name already in the *same* scope. A function body shares its parameters' scope.
+4. Arguments: the count must lie between required and total; then each type must convert. Defaults must be constants and come last.
+5. An omitted argument is filled at the **call site** with the stored default.
+6. Unused: a symbol with 0 reads warns. `main`, methods and attributes are exempt.
+7. A variable's initializer is checked before its name exists, so `int x = x;` is an error.
+
+**Example**
+
+```cpp
+int scale(int v, int by = 10) { int r = v * by; return r; }
+int x = 5;
+print(scale(x));
+```
+
+```text
+DECL int x · ASSIGN 5 x
+PARAM x
+PARAM 10              the default, added by the caller
+CALL scale 2 $t1
+PRINT $t1 · PRINTLN · HALT
+FUNC scale            functions come after HALT
+FPARAM int v · FPARAM int by
+MUL v by $t2 · DECL int r · ASSIGN $t2 r
+RET r
+ENDFUNC scale
+```
+
+**Likely questions**
+- *Where are functions in the output?* After `HALT`, so execution never falls into them.
+- *Recursion?* Works: the name is declared before any body is checked.
+- *Overloading?* No. A second function with the same name is a redeclaration.
+- *Missing `return`?* A warning when the end of a non-`void` function is reachable.
+- *Are scopes deleted when they close?* No. They are kept to print the whole table.
+- *How would you hash the table?* Each scope already uses a `map`; swapping in `unordered_map` changes `symtab.hpp` only.
+
+**Change this:** *warn when an inner variable hides an outer one.*
+
+<details><summary>Answer</summary>
+
+In `declaration`, before `table.declare`:
+
+```cpp
+Symbol *outer = lookup(d->name);
+if (outer && outer->scope != table.current())
+    warn(d->line, q(d->name) + " hides the one declared at line " + std::to_string(outer->line));
+```
+
+It builds and works. `make test` then fails on `semantic/01`, which shadows on purpose: add the expected warning there.
+</details>
+
+## Part 2: expressions, types, assignment
+
+**Yours**
+- Grammar: `expr` … `primary` (all precedence levels).
+- `semantic.cpp`: `convertible`, `requireAssignable`, `expression`, `typeOf`, `badOperands`, `widen`, `unaryOp`, `binaryOp`, `target`, `assigned`, `assignment`, `incDec`.
+- `quads.cpp`: `value`, `raw`, `binaryExpression`, `opcode`, `locate`, `load`, `store`, `assignment`, `incDec`, `hasSideEffects`, `protect`, `values`, `unary`, `binary`.
+- Tests: `valid/02`, `semantic/02`, `run/01`. Tools: `quadvm.py`, `difftest.py`.
+
+**How it works**
+1. Types go bottom-up: literals and names have one; an operator derives its own from its children.
+2. Only widening is implicit: `char → int → float`. `bool` never mixes with numbers.
+3. `widen` stores `castTo` on the child; `value()` then emits `ITOF`, `CTOI` or `CTOF`.
+4. `+` also joins strings (`CONCAT`). `%`, bitwise and shifts need `int` or `char`.
+5. `&&` and `||` short-circuit with a jump over the right side.
+6. `protect` copies the left operand if the right side can change it.
+7. Assignment targets must be a variable or attribute, and not `const`. The grammar accepts any `unary_expr`; this check rejects `-x = 1`.
+8. `<error>` as a type stops one mistake from producing many messages.
+
+**Example**
+
+```cpp
+int x = 3;
+float f = x + 2.5;
+int y = x + x++;
+bool ok = x > 0 && y > 0;
+```
+
+```text
+ITOF x $t1 · ADD $t1 2.5 $t2            x widened
+ASSIGN x $t3                            protect: old left operand
+ASSIGN x $t4 · ADD x 1 $t5 · ASSIGN $t5 x     x++ keeps the old value in $t4
+ADD $t3 $t4 $t6
+GT x 0 $t8 · ASSIGN $t8 $t7
+JZ $t7 L1                               left false: skip the right side
+GT y 0 $t9 · ASSIGN $t9 $t7
+LABEL L1
+```
+
+**Likely questions**
+- *Why is the assignment target a `unary_expr` in the grammar?* So `p.x = 1` parses with one token of lookahead; "is it assignable" is a semantic check.
+- *Why is `char c = 'a'; c += 1;` an error but `c++` fine?* `1` is an `int`, and `int` does not narrow to `char`. `++` converts both ways itself (`CTOI`, `ADD`, `ITOC`).
+- *Is `if (n)` allowed?* No. A condition must be `bool`; stricter than C.
+- *How do you know the quadruples are right?* `quadvm.py` runs them against expected output, and `difftest.py` compares random programs with g++.
+- *Operand order?* Left to right.
+
+**Change this:** *allow `<` `>` `<=` `>=` on two strings.*
+
+<details><summary>Answer</summary>
+
+In `binaryOp`, before the `integerOnly` line:
+
+```cpp
+if (comparison && a == "string" && b == "string") return "bool";
+```
+
+(`==` and `!=` have already returned by then.) The generator needs no change: `print(a < b)` gives `LT a b $t1`. `make test` stays 36/36.
+</details>
+
+## Part 3: control flow and constants
+
+**Yours**
+- Grammar: the `if`, loop, `switch`, `break`, `continue`, `print` rules of `stmt`; `block`, `stmt_list`, `expr_opt`, `case_list`, `case_clause`.
+- `semantic.cpp`: `Flow`, `merge`, `dead`, `statement`, `statements`, `body`, `condition`, `ifStatement`, `whileStatement`, `forStatement`, `postTestLoop`, `afterPreTestLoop`, `continueStatement`, `switchStatement`, `caseLabel`, `constantOf`, `rawConstant`, `isZero`.
+- `quads.cpp`: `statement`, `ifStatement`, `loopBody`, `whileStatement`, `postTestLoop`, `forStatement`, `switchStatement`.
+- Tests: `valid/03`, `semantic/06`, `run/02`. Tools: `run_tests.py`, `fuzz.py`.
+
+**Initialization (the hard one)**
+- `Flow` holds two sets: **definite** (assigned on every path) and **possible** (on some path).
+- Where paths join, definite = intersection, possible = union.
+- Reading a variable not in *possible* is an error; in *possible* only is a warning.
+- After `break`, `continue` or `return` the flow is dead; the next statement is "unreachable code".
+- A `while` body may run zero times, so its assignments are only *possible*. A `do`-`while` or `repeat` body runs once, so they count.
+
+**Label layouts**
+
+| Statement | Quadruples |
+|---|---|
+| `if / else` | `JZ cond else` · then · `JMP end` · `LABEL else` · other · `LABEL end` |
+| `while` | `LABEL top` · `JZ cond end` · body · `JMP top` · `LABEL end` |
+| `do / while` | `LABEL top` · body · `LABEL test` · `JNZ cond top` |
+| `repeat / until` | the same with `JZ`: loop until true |
+| `for` | init · `LABEL top` · `JZ cond end` · body · `LABEL step` · step · `JMP top` · `LABEL end` |
+| `switch` | all `EQ` + `JNZ` tests · `JMP default` · bodies in order (fall-through works) · `LABEL end` |
+
+`continue` jumps to the test or step label; inside a `switch` it skips to the enclosing loop.
+
+**Example**
+
+```cpp
+const int LIMIT = 1 + 1;
+int sum = 0;
+int i = 0;
+while (i < 4) {
+    i++;
+    switch (i) {
+        case LIMIT: continue;
+        default:    sum += i;
+    }
+}
+print(sum);          // 8
+```
+
+```text
+LABEL L1 · LT i 4 $t2 · JZ $t2 L2
+(i++)
+EQ i 2 $t5 · JNZ $t5 L4      the label is the folded value 2, not LIMIT
+JMP L5                       default
+LABEL L4 · JMP L1            continue: back to the while
+LABEL L5 · ADD sum i $t6 · ASSIGN $t6 sum
+LABEL L3 · JMP L1 · LABEL L2
+```
+
+Second example: in `if (c) { a = 1; b = 1; } else { a = 2; }`, reading `a` is fine and reading `b` warns "may be used before being initialized".
+
+**Likely questions**
+- *Which `if` takes the `else`?* The nearest (`%precedence IFX` below `ELSE`).
+- *What can you switch on?* `int`, `char`, `string`, `bool`. Labels must be constants, without duplicates (`'A'` and `65` clash).
+- *What gets folded?* Arithmetic and bitwise operators on constants; not comparisons. Used for `case` labels, defaults, `const` and division by zero.
+- *Does `while (true)` without `break` affect checks?* Yes: code after it is unreachable.
+
+**Change this:** *add `unless (cond) stmt`.*
+
+<details><summary>Answer</summary>
+
+Lexer: `"unless"  return UNLESS;` above `{ID}`. Parser: add `UNLESS "unless"` to the keyword tokens and this rule, which builds an `if` on `!cond`:
+
+```yacc
+| UNLESS '(' expr ')' stmt
+      { $$ = node(Kind::If, @1.first_line)
+            ->add(unary(@1.first_line, Kind::Unary, "!", $3))->add($5)->add(nullptr); }
+```
+
+No semantic or quad changes: it emits `NOT` then `JZ`. No conflicts, 36/36 still pass. In a real change, update HLD.md too.
+</details>
+
+## Part 4: classes and syntax errors
+
+**Yours**
+- Grammar: `class_decl` … `ctor_def`, the `.` and `new` rules, every `error` rule, `yyreport_syntax_error`.
+- `semantic.cpp`: `declareClasses`, `declareMembers`, `declareField`, `declareMethod`, `sameSignature`, `declareCtor`, `classBody`, `canAccess`, `objectType`, `member`, `creation`.
+- `quads.cpp`: `describeClass`, `classCode`, `field`, `allDefaults`, `construct`, `creation`. Also `diag.cpp`.
+- Tests: `valid/06`, `semantic/04`, `run/04`, `invalid/06 07 08 09 11`. GUI: `gui/nova_gui.py`.
+
+**Classes**
+1. Pass 1 adds all classes, checks base classes (unknown, circular), then declares members, base first.
+2. Each class has its own scope. `findMember` searches the class, then its bases.
+3. An override must keep the signature; an attribute cannot be redeclared.
+4. Objects are references: `Point p;` is empty until `new`.
+5. `new` emits `NEW`, then for each class from the base down: `INIT` (attribute initializers) and `CTOR`. A base constructor runs only if all its parameters have defaults; there is no `super`.
+6. `CALLM obj name/n`: the object's real class picks the body at run time.
+7. Name equivalence: a subclass object fits where its base is expected, not the reverse.
+
+**Syntax errors**
+- `error` is a special token. On a bad token bison pops states until one can shift `error`, then discards input until parsing can go on; `yyerrok` turns messages back on.
+- Eight rules resynchronize at `;`, `)`, `{` or `}`.
+- "missing `;`" is used only if a `;` would fit, the previous token can end a statement, and the bad token is on a later line or is end of input.
+
+**Example**
+
+```cpp
+class Shape {
+    int sides = 0;
+    int area() { return 0; }
+}
+class Square : Shape {
+    private int s;
+    Square(int side) { s = side; sides = 4; }
+    int area() { return s * s; }
+}
+Shape a = new Square(3);
+print(a.area());     // 9
+```
+
+```text
+CLASS Shape · FIELD int sides · ENDCLASS
+CLASS Square Shape · FIELD int s · ENDCLASS
+NEW Square $t1 · INIT $t1 Shape · PARAM 3 · CTOR $t1 Square/1
+DECL Shape a · ASSIGN $t1 a
+CALLM a area/0 $t2       runs Square.area, though a is declared Shape
+PRINT $t2 · PRINTLN · HALT
+FUNC Shape.<init> · SETF 0 sides this · ...
+```
+
+Recovery: `int x = 1` / `x = 2;` / `int y = (3 + ;` reports line 1 "missing ';'" and line 3 "unexpected ';'" in one run.
+
+**Likely questions**
+- *Where is `private` checked?* `canAccess`, for `obj.x` and `obj.f()`.
+- **Known gap:** a subclass method can still use a base class's private member by its **bare name** (`secret`, not `this.secret`), because that path never calls `canAccess`.
+- *Why is a missing `;` noticed late?* The first impossible token is on the next line; the message is moved back.
+- *Why no semantic errors after a syntax error?* The tree is incomplete and would give false errors.
+- *GUI?* Tkinter, standard library. It runs the real `nova` and parses its tables, so a change in the printed format must be matched there.
+
+**Change this:** *make members private by default, as in C++.*
+
+<details><summary>Answer</summary>
+
+In `declareMembers`: `Access section = Access::Private;`. Then `p.x = 1` gives `'x' is private in class 'P'`. `make test` fails 4 tests that rely on public defaults, so they would need `public:`.
+</details>
 
 ## Nova vs the previous-semester implementation
 

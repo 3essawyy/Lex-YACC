@@ -2,14 +2,14 @@
 
 **CMP(N)403 Languages and Compilers, Cairo University, Fall 2026**
 
-**Team** (each member owns one language area in both phases; details in `docs/ws/study.md` in the repository):
+**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple; details in `docs/ws/study.md` in the repository):
 
-| Name | ID | Area (Phase 1 grammar/lexer + Phase 2 checks and quadruples) |
+| Name | ID | Feature (grammar, semantic checks, quadruples) |
 |---|---|---|
-| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Front end and pipeline: lexer, driver, syntax tree, GUI, g++ differential test |
-| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: their grammar, symbol table, declaration/initialization checks, function quadruples, test runner, report build |
-| Mohamed Reda Mohamed Osman | 1220142 | Statements and expressions: their grammar, type checks, quadruple generator core, statement/expression and conversion quadruples |
-| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes, objects, syntax errors: their grammar, error recovery and messages, class checks, extra checks, class/object quadruples, quad VM |
+| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Control flow and constants: `if`, loops, `switch`, initialization paths, labels, constant folding; test runner, fuzzer |
+| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: symbol table, lookup, calls, default arguments, unused warnings |
+| Mohamed Reda Mohamed Osman | 1220142 | Expressions, types, assignment: type rules, conversions, expression quadruples; quad VM, g++ differential test |
+| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes and syntax errors: inheritance, access control, `new`, error recovery and messages; GUI |
 
 ## 1. Project overview
 

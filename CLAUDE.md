@@ -22,7 +22,7 @@ Lex-YACC is the CMP(N)403 Languages and Compilers project (Cairo University, Fal
 - [ ] Code builds with `make` in WSL with **zero bison conflicts** (`%expect 0`)
 - [ ] `make test` passes (see [guides](docs/ws/guides.md)); after codegen changes also `python3 tools/difftest.py`
 - [ ] HLD / study notes updated if behaviour changed; ADR if a decision was made
-- [ ] `docs/ws/study.md` has the task's **Explain it** notes (defense prep)
+- [ ] `docs/ws/study.md` is updated: the owner's part, or the base (defense prep)
 - [ ] Session and status in `docs/ws/log.md`; committed on `main`
 
 ## Conventions
