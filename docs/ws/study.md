@@ -59,6 +59,8 @@ make && make test                  # WSL; 36 tests
 | Quadruple | `Op, Arg1, Arg2, Result`; `$tN` is a temporary, `x#2` a second variable named `x` |
 | Errors (`diag.cpp`) | `report(kind, line, message)`; duplicates dropped, printed in line order |
 
+The generator itself is shared too: `emit` appends one quadruple, `temp()` and `label()` give a new `$tN` or `LN`, `place(l)` emits `LABEL l`. `run` emits class descriptions, top-level statements, `HALT`, then function bodies.
+
 ### What the shared functions give you
 
 The parts call each other only through these. Know what each returns; its inside belongs to its owner.
@@ -69,15 +71,19 @@ The parts call each other only through these. Know what each returns; its inside
 | `useValue`, `identifier` | 1 | counts a read, reports use before initialization; returns the type |
 | `declaration`, `returnStatement`, `functionBody` | 1 | check a declaration, a `return`, a function |
 | `call`, `arguments`, `checkParams` | 1 | check a call or a parameter list; emit `PARAM` / `CALL` |
+| `checkDeclaredType`, `checkReturnType` | 1 | reject `void` or unknown class names |
+| `function(node, name)`, `pass(args)` | 1 | emit `FUNC … ENDFUNC`; emit one `PARAM` per argument |
 | `expression(e)` | 2 | returns `e`'s type and stores it in `e->etype`; `<error>` means already reported |
 | `convertible`, `requireAssignable` | 2 | can this value go there? records `castTo` |
 | `value(e)`, `values(list)` | 2 | emit the quads for an expression; return where the result is |
 | `protect(place)`, `binary(op, a, b)` | 2 | copy a variable to a temporary; emit into a new temporary |
+| `hasSideEffects(e)` | 2 | can evaluating `e` change a variable? |
 | `statement`, `statements` | 3 | check or emit statements |
 | `constantOf(e)`, `isZero(e)` | 3 | the compile-time value, or "" |
-| `objectType`, `member`, `creation`, `canAccess` | 4 | `obj.x`, `new`, and the `private` check |
+| `Flow` | 3 | which variables have a value here; parts 1 and 4 only save and reset it around bodies |
+| `objectType`, `member`, `creation`, `canAccess`, `field` | 4 | `obj.x`, `new`, and the `private` check |
 
-### One example through all four steps
+### One example, source to quadruples
 
 ```cpp
 float total = 2;
@@ -85,10 +91,10 @@ total += 3 * 4;
 ```
 
 ```text
-ITOF   2      -     $t1       DIV/MUL bind tighter than +=
+ITOF   2      -     $t1       int literal widened for the float declaration
 DECL   float  -     total
 ASSIGN $t1    -     total
-MUL    3      4     $t2
+MUL    3      4     $t2       * binds tighter than +=
 ITOF   $t2    -     $t3       int result widened to float
 ADD    total  $t3   $t4
 ASSIGN $t4    -     total
@@ -106,7 +112,7 @@ HALT
 
 **Yours**
 - Grammar: `program` … `param`, `for_init`, `args_opt`, `arg_list`, the call rule in `postfix_expr`.
-- `semantic.cpp`: `declareFunctions`, `checkDeclaredType`, `checkReturnType`, `checkParams`, `functionBody`, `defaultValue`, `declaration`, `returnStatement`, `lookup`, `useValue`, `identifier`, `call`, `arguments`, `unusedWarnings`.
+- `semantic.cpp`: `declareFunctions`, `checkDeclaredType`, `checkReturnType`, `checkParams`, `functionBody`, `defaultValue`, `declaration`, `returnStatement`, `collectAssignedInFunctions`, `lookup`, `useValue`, `identifier`, `call`, `arguments`, `unusedWarnings`.
 - `quads.cpp`: `function`, `arguments`, `pass`, `call`. All of `symtab.cpp`.
 - Tests: `valid/01 04 05`, `semantic/01 03 05`, `run/03`.
 
@@ -168,7 +174,7 @@ It builds and works. `make test` then fails on `semantic/01`, which shadows on p
 **Yours**
 - Grammar: `expr` … `primary` (all precedence levels).
 - `semantic.cpp`: `convertible`, `requireAssignable`, `expression`, `typeOf`, `badOperands`, `widen`, `unaryOp`, `binaryOp`, `target`, `assigned`, `assignment`, `incDec`.
-- `quads.cpp`: `value`, `raw`, `binaryExpression`, `opcode`, `locate`, `load`, `store`, `assignment`, `incDec`, `hasSideEffects`, `protect`, `values`, `unary`, `binary`.
+- `quads.cpp`: `value`, `raw`, `binaryExpression`, `opcode`, `locate`, `load`, `store`, `assignment`, `incDec`, `hasSideEffects`, `protect`, `values`, `unary`, `binary`, `isVariable`.
 - Tests: `valid/02`, `semantic/02`, `run/01`. Tools: `quadvm.py`, `difftest.py`.
 
 **How it works**
@@ -225,7 +231,7 @@ if (comparison && a == "string" && b == "string") return "bool";
 
 **Yours**
 - Grammar: the `if`, loop, `switch`, `break`, `continue`, `print` rules of `stmt`; `block`, `stmt_list`, `expr_opt`, `case_list`, `case_clause`.
-- `semantic.cpp`: `Flow`, `merge`, `dead`, `statement`, `statements`, `body`, `condition`, `ifStatement`, `whileStatement`, `forStatement`, `postTestLoop`, `afterPreTestLoop`, `continueStatement`, `switchStatement`, `caseLabel`, `constantOf`, `rawConstant`, `isZero`.
+- `semantic.cpp`: `Flow`, `merge`, `dead`, `statement`, `statements`, `body`, `condition`, `alwaysTrue`, `ifStatement`, `whileStatement`, `forStatement`, `postTestLoop`, `afterPreTestLoop`, `continueStatement`, `switchStatement`, `caseLabel`, `constantOf`, `rawConstant`, `spell`, `asInt`, `isZero`.
 - `quads.cpp`: `statement`, `ifStatement`, `loopBody`, `whileStatement`, `postTestLoop`, `forStatement`, `switchStatement`.
 - Tests: `valid/03`, `semantic/06`, `run/02`. Tools: `run_tests.py`, `fuzz.py`.
 

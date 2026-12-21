@@ -6,7 +6,7 @@ Never edit a decision away; mark it `Superseded by ADR-NNN`. New ones go at the 
 - Team of 4; the user leads, Claude plans, implements and tests.
 - Commit on `main` directly (was a branch and PR per task until S002); push only on the user's go-ahead.
 - `docs/` is team-only; `make dist` builds the submission. Plans only for big tasks; test cases are the files in `tests/`.
-- Every task gets **Explain it** notes so its owner can defend it.
+- Every task gets **Explain it** notes so its owner can defend it. *(This bullet: superseded by ADR-009.)*
 - Rejected: the full ARCHP process (too heavy), README-only (weak defense prep).
 
 ## ADR-002: WSL flex + bison, compiled as C++ (2026-11-27)
