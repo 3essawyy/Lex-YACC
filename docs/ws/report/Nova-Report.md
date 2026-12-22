@@ -132,7 +132,7 @@ Format `Op, Arg1, Arg2, Result`; `-` means unused. `$tN` are temporaries; `x#2` 
 | `CTOF a - r` | Convert char to float |
 | `ITOC a - r` | Convert int to char (after `++`, `--` on a char) |
 | `LABEL L` | Define label `L` |
-| `JMP L` | Jump to `L` |
+| `JMP - - L` | Jump to `L` (the label is in the Result column) |
 | `JZ c - L` | Jump to `L` if `c` is false |
 | `JNZ c - L` | Jump to `L` if `c` is true |
 | `PRINT a` | Output a value |

@@ -221,7 +221,7 @@ class VM:
             elif op == "ITOC":
                 self.assign(r, chr(val(a) & 255), frame)
             elif op == "JMP":
-                pc = self.labels[a]
+                pc = self.labels[r]
             elif op == "JZ":
                 if not val(a):
                     pc = self.labels[r]

@@ -132,11 +132,11 @@ private:
             case Kind::Repeat:   postTestLoop(n, "JZ"); break;    // again until true
             case Kind::For:      forStatement(n); break;
             case Kind::Switch:   switchStatement(n); break;
-            case Kind::Break:    emit("JMP", targets.back().breakLabel); break;
+            case Kind::Break:    emit("JMP", "", "", targets.back().breakLabel); break;
             case Kind::Continue:
                 for (auto it = targets.rbegin(); it != targets.rend(); ++it)
                     if (!it->continueLabel.empty()) {
-                        emit("JMP", it->continueLabel);
+                        emit("JMP", "", "", it->continueLabel);
                         break;
                     }
                 break;
@@ -157,7 +157,7 @@ private:
         statement(n->kids[1]);
         if (n->kids[2]) {
             std::string end = label();
-            emit("JMP", end);
+            emit("JMP", "", "", end);
             place(otherwise);
             statement(n->kids[2]);
             place(end);
@@ -177,7 +177,7 @@ private:
         place(top);
         emit("JZ", value(n->kids[0]), "", end);
         loopBody(n->kids[1], end, top);
-        emit("JMP", top);
+        emit("JMP", "", "", top);
         place(end);
     }
 
@@ -198,7 +198,7 @@ private:
         loopBody(n->kids[3], end, step);
         place(step);
         if (n->kids[2]) value(n->kids[2]);
-        emit("JMP", top);
+        emit("JMP", "", "", top);
         place(end);
     }
 
@@ -214,7 +214,7 @@ private:
             if (!c->kids[0]) fallback = starts.back();
             else emit("JNZ", binary("EQ", subject, c->kids[0]->constValue), "", starts.back());
         }
-        emit("JMP", fallback);
+        emit("JMP", "", "", fallback);
         targets.push_back({end, ""});
         for (size_t i = 1; i < n->kids.size(); ++i) {
             place(starts[i - 1]);
