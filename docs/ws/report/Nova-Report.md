@@ -28,7 +28,8 @@ Nova is a small C/C++-style language with classes. The compiler reads a source f
 | Driver | `src/main.cpp` | Runs the stages and prints the results |
 | GUI (bonus) | `gui/nova_gui.py` | Editor with tables for quadruples, symbols and errors |
 
-![Build and runtime architecture](../design/architecture.png)
+![Compiler pipeline](../design/architecture.png)
+![Build](../design/build.png)
 
 ## 2. Tools and technologies
 

@@ -147,14 +147,16 @@ def set_page(section, landscape):
     section.footer_distance = Cm(0.8)
 
 
-def add_figure(document, path, caption, number):
+def add_figures(document, figures, number):
+    """Figures on consecutive lines share one landscape page."""
     set_page(document.add_section(WD_SECTION.NEW_PAGE), landscape=True)
-    picture = document.add_paragraph()
-    picture.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    picture.paragraph_format.keep_with_next = True
-    picture.add_run().add_picture(str(path), width=Cm(26.5))
-    label = document.add_paragraph(f"Figure {number}. {caption}", style="Caption")
-    label.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for offset, (path, caption) in enumerate(figures):
+        picture = document.add_paragraph()
+        picture.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        picture.paragraph_format.keep_with_next = True
+        picture.add_run().add_picture(str(path), width=Cm(26.5 if len(figures) == 1 else 24))
+        label = document.add_paragraph(f"Figure {number + offset}. {caption}", style="Caption")
+        label.alignment = WD_ALIGN_PARAGRAPH.CENTER
     set_page(document.add_section(WD_SECTION.NEW_PAGE), landscape=False)
 
 
@@ -207,8 +209,14 @@ def build(out):
         image = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", line)
         heading = re.match(r"(#{1,3}) (.*)", line)
         if image:
-            figures += 1
-            add_figure(document, SOURCE.parent / image.group(2), image.group(1), figures)
+            group = []
+            while image:
+                group.append((SOURCE.parent / image.group(2), image.group(1)))
+                i += 1
+                image = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", lines[i]) if i < len(lines) else None
+            add_figures(document, group, figures + 1)
+            figures += len(group)
+            continue
         elif heading:
             level = len(heading.group(1)) - 1        # "#" is the title
             document.add_heading(heading.group(2), level)
