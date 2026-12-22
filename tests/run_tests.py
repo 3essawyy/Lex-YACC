@@ -16,7 +16,7 @@ TESTS = ROOT / "tests"
 NOVA = ROOT / ("nova.exe" if sys.platform == "win32" else "nova")
 QUADVM = ROOT / "tools" / "quadvm.py"
 
-# TA samples that contain a real semantic error: file -> (line, message)
+# course samples that contain a real semantic error: file -> (line, message)
 TA_ERRORS = {"test6.txt": [(7, "'y' is used before being initialized")]}
 
 

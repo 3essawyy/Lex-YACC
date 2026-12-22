@@ -21,12 +21,12 @@ wsl ./nova tests/ta/test1.txt
 python tools/make_report.py   # Windows; only if the report .md changed
 make dist                     # WSL -> dist/Nova-Phase2.zip
 ```
-It holds `src/`, `generated/` (for a g++-only build), `tests/`, `gui/`, `tools/quadvm.py`, `Makefile`, `README.md` (teammates section stripped; `make dist` fails if an internal reference such as an ADR or `docs/` path is left), `LANGUAGE.md`, `architecture.png` and `Nova-Report.docx` (from `docs/Report.docx`).
+It holds `src/`, `generated/` (for a g++-only build), `tests/`, `gui/`, `tools/quadvm.py`, `Makefile`, `LANGUAGE.md`, `architecture.png` and `Nova-Report.docx` (from `docs/Report.docx`). No `README.md`: the build commands are at the top of the `Makefile`. `make dist` fails if an internal reference (ADR, `docs/` path, README) is left.
 
 Before handing in:
-1. Check team names and IDs in `README.md` and the report.
+1. Check team names and IDs in the report.
 2. `make clean && make dist`.
-3. Unzip elsewhere and run `make && make test` and the README's g++-only command.
+3. Unzip elsewhere and run `make && make test` and the g++-only command at the top of the Makefile.
 4. Rename the zip if the course asks.
 5. `git tag -a phase2 -m "Phase 2" && git push origin phase2`.
 

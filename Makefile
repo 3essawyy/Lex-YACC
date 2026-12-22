@@ -6,6 +6,10 @@
 #   make test       run every file in tests/
 #   make dist       build dist/Nova-Phase2.zip (the hand-in)   [repo only]
 #   make clean
+#
+# Without flex and bison (Linux or Windows), with the ready-made generated/ files:
+#   g++ -std=c++17 -Igenerated -Isrc -o nova generated/parser.tab.cpp generated/lex.yy.cpp src/*.cpp
+# On Windows add -static and use -o nova.exe. GUI: python gui/nova_gui.py
 
 BISON    ?= bison
 FLEX     ?= flex
@@ -55,18 +59,15 @@ REPORT    := docs/Report.docx
 dist: $(TARGET)
 	rm -rf $(DIST_DIR) dist/$(DIST_NAME).zip
 	mkdir -p $(DIST_DIR)/generated $(DIST_DIR)/tools $(DIST_DIR)/gui dist
-	cp -r src tests Makefile README.md $(DIST_DIR)/
+	cp -r src tests Makefile $(DIST_DIR)/
 	cp gui/nova_gui.py $(DIST_DIR)/gui/
 	cp tools/quadvm.py $(DIST_DIR)/tools/
 	cp docs/ws/design/HLD.md $(DIST_DIR)/LANGUAGE.md
 	cp docs/ws/design/architecture.png $(DIST_DIR)/
 	cp $(REPORT) $(DIST_DIR)/Nova-Report.docx
 	find $(DIST_DIR) -name __pycache__ -prune -exec rm -rf {} +
-	sed -i 's#(docs/ws/design/HLD.md)#(LANGUAGE.md)#' $(DIST_DIR)/README.md
-	sed -i '/<!-- team-start/,/<!-- team-end -->/d' $(DIST_DIR)/README.md
-	sed -i -e '/repository only/d' -e 's/, `make dist`//' $(DIST_DIR)/README.md
 	sed -i -e '/^# dist-start/,/^# dist-end/d' -e '/repo only/d' -e 's/^\(.PHONY:.*\) dist/\1/' $(DIST_DIR)/Makefile
-	@! grep -rnIE 'ADR-|REQ-[0-9]|HLD\.md|docs/|source-of-truth' $(DIST_DIR) || { echo 'internal reference in the zip'; exit 1; }
+	@! grep -rnIE 'ADR-|REQ-[0-9]|HLD\.md|README|docs/|source-of-truth' $(DIST_DIR) || { echo 'internal reference in the zip'; exit 1; }
 	cp $(GEN_PARSER) $(GEN_LEXER) $(DIST_DIR)/generated/
 	cd $(BUILD) && python3 -m zipfile -c ../dist/$(DIST_NAME).zip $(DIST_NAME)
 	@echo "created dist/$(DIST_NAME).zip"

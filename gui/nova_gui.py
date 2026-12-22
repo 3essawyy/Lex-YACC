@@ -5,7 +5,7 @@ the quadruples, symbol table and errors. Uses only Python's standard library.
     python gui/nova_gui.py [source-file]
 
 The GUI runs the real compiler: nova.exe (Windows build) or ./nova if present,
-otherwise ./nova through WSL. See README.md, "GUI".
+otherwise ./nova through WSL.
 """
 import pathlib
 import re
@@ -68,7 +68,7 @@ def compile_source(source):
     """Returns (exit code, quad rows, symbol rows, diagnostic rows, raw text)."""
     command = compiler_command()
     if command is None:
-        raise RuntimeError("The compiler is not built yet. Run `make` (see README.md).")
+        raise RuntimeError("The compiler is not built yet. Run `make` (see the top of the Makefile).")
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     # the source goes through stdin, so no path has to be translated for WSL
     with tempfile.TemporaryFile() as f:

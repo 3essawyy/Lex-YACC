@@ -18,7 +18,7 @@ Nova is a C/C++-style language: variables and constants, expressions, all C cont
 | Phase 1: lexer (`src/lexer.l`) + parser (`src/parser.y`) | Wed 2026-12-02 (week 11) | Done |
 | Phase 2: symbol table, quadruples, syntax error handler, semantic analyzer, document, GUI | Week 14 | Done |
 
-<!-- team-start: this section is for the team only; make dist removes it from the hand-in zip -->
+<!-- team-start: this section is for the team only; the README is not in the hand-in zip -->
 ## 👋 Teammates: start here (first-time review guide)
 
 Welcome! Everything is built and tested. Your job is to **own and be able to defend your slice**, and to sanity-check it against last semester's project. Plan about 2 hours.
