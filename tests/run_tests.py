@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Runs every test file against ./nova.   Usage: python3 tests/run_tests.py
 
-tests/valid, tests/ta   compile with no errors (except the ones listed below)
+tests/valid             compile with no errors
+tests/ta                the same, except the ones listed in TA_ERRORS
 tests/invalid           lexical / syntax errors at the line(s) on the first line
 tests/semantic          exactly the errors and warnings marked in the comments
 tests/run               the quadruples, executed, print what the .out file says
@@ -16,9 +17,6 @@ TESTS = ROOT / "tests"
 NOVA = ROOT / ("nova.exe" if sys.platform == "win32" else "nova")
 QUADVM = ROOT / "tools" / "quadvm.py"
 
-# course samples that contain a real semantic error: file -> (line, message)
-TA_ERRORS = {"test6.txt": [(7, "'y' is used before being initialized")]}
-
 
 def compile_file(path, *options):
     return subprocess.run([str(NOVA), *options, str(path)], capture_output=True,
@@ -32,16 +30,27 @@ def diagnostics(stderr, kinds):
 
 def check_clean(path):
     r = compile_file(path)
-    expected = TA_ERRORS.get(path.name, [])
-    errors = diagnostics(r.stderr, ["lexical error", "syntax error", "semantic error"])
+    if r.returncode or "== Quadruples ==" not in r.stdout:
+        return "expected a clean compile:\n" + r.stderr
+    return None
+
+
+# ta-start: repo only
+# course samples that contain a real semantic error: file -> (line, message)
+TA_ERRORS = {"test6.txt": [(7, "'y' is used before being initialized")]}
+
+
+def check_ta(path):
+    expected = TA_ERRORS.get(path.name)
     if not expected:
-        if r.returncode or "== Quadruples ==" not in r.stdout:
-            return "expected a clean compile:\n" + r.stderr
-        return None
+        return check_clean(path)
+    errors = diagnostics(compile_file(path).stderr,
+                         ["lexical error", "syntax error", "semantic error"])
     got = [(n, msg) for n, _, msg in errors]
     return None if got == expected else f"expected {expected}, got {got}"
 
 
+# ta-end
 def check_invalid(path):
     header = path.read_text().splitlines()[0]
     r = compile_file(path)
@@ -94,7 +103,8 @@ def check_run(path):
 
 
 def main():
-    suites = [("valid", "*.nv", check_clean), ("ta", "*.txt", check_clean),
+    suites = [("valid", "*.nv", check_clean),
+              ("ta", "*.txt", check_ta),
               ("invalid", "*.nv", check_invalid), ("semantic", "*.nv", check_semantic),
               ("run", "*.nv", check_run)]
     total = failed = 0

@@ -61,13 +61,13 @@ dist: $(TARGET)
 	mkdir -p $(DIST_DIR)/generated $(DIST_DIR)/tools $(DIST_DIR)/gui dist
 	cp -r src tests Makefile $(DIST_DIR)/
 	cp gui/nova_gui.py $(DIST_DIR)/gui/
-	cp tools/quadvm.py $(DIST_DIR)/tools/
-	cp docs/ws/design/HLD.md $(DIST_DIR)/LANGUAGE.md
-	cp docs/ws/design/architecture.png $(DIST_DIR)/
+	cp tools/quadvm.py tools/difftest.py tools/fuzz.py $(DIST_DIR)/tools/
+	rm -rf $(DIST_DIR)/tests/ta
+	sed -i -e '/^# ta-start/,/^# ta-end/d' -e '/^tests\/ta /d' -e '/("ta", /d' $(DIST_DIR)/tests/run_tests.py
 	cp $(REPORT) $(DIST_DIR)/Nova-Report.docx
 	find $(DIST_DIR) -name __pycache__ -prune -exec rm -rf {} +
 	sed -i -e '/^# dist-start/,/^# dist-end/d' -e '/repo only/d' -e 's/^\(.PHONY:.*\) dist/\1/' $(DIST_DIR)/Makefile
-	@! grep -rnIE 'ADR-|REQ-[0-9]|HLD\.md|README|docs/|source-of-truth' $(DIST_DIR) || { echo 'internal reference in the zip'; exit 1; }
+	@! grep -rnIE 'ADR-|REQ-[0-9]|HLD\.md|README|LANGUAGE|TA_ERRORS|tests/ta|docs/|source-of-truth' $(DIST_DIR) || { echo 'internal reference in the zip'; exit 1; }
 	cp $(GEN_PARSER) $(GEN_LEXER) $(DIST_DIR)/generated/
 	cd $(BUILD) && python3 -m zipfile -c ../dist/$(DIST_NAME).zip $(DIST_NAME)
 	@echo "created dist/$(DIST_NAME).zip"

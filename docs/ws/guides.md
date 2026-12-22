@@ -21,7 +21,7 @@ wsl ./nova tests/ta/test1.txt
 python tools/make_report.py   # Windows; only if the report .md changed
 make dist                     # WSL -> dist/Nova-Phase2.zip
 ```
-It holds `src/`, `generated/` (for a g++-only build), `tests/`, `gui/`, `tools/quadvm.py`, `Makefile`, `LANGUAGE.md`, `architecture.png` and `Nova-Report.docx` (from `docs/Report.docx`). No `README.md`: the build commands are at the top of the `Makefile`. `make dist` fails if an internal reference (ADR, `docs/` path, README) is left.
+It holds `src/`, `generated/` (for a g++-only build), `tests/` (without `ta/`, so 31 files), `gui/`, `tools/` (`quadvm.py`, `difftest.py`, `fuzz.py`), `Makefile` and `Nova-Report.docx` (from `docs/Report.docx`). No `README.md`: the build commands are at the top of the `Makefile`. `make dist` fails if an internal reference (ADR, `docs/` path, README) is left.
 
 Before handing in:
 1. Check team names and IDs in the report.

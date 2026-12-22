@@ -2,7 +2,7 @@
  * lexer.l - Nova lexical analyzer (flex).
  *
  * Turns source text into the tokens defined in parser.y. Token values go in
- * yylval (see %union in parser.y). Spec: LANGUAGE.md section 3.
+ * yylval (see %union in parser.y). Token list: report, section 4.
  *
  * Generated as a C scanner and compiled with g++.
  */

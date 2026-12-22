@@ -3,7 +3,7 @@
  *
  * Recognizes the language and builds the syntax tree (ast.hpp). The semantic
  * pass and the quadruple generator walk that tree afterwards.
- * Language specification: LANGUAGE.md.
+ * Language summary: report, section 3.
  */
 
 %code requires {

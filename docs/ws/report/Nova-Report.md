@@ -344,7 +344,7 @@ float y = 2 + 1.5;      ITOF    2      -    $t1
 
 | Check | What it shows |
 |---|---|
-| `python3 tests/run_tests.py` (37 files) | Valid programs compile; each invalid file reports the expected line; each semantic file produces exactly its marked errors and warnings; executed quadruples print the expected output |
+| `python3 tests/run_tests.py` (31 files) | Valid programs compile; each invalid file reports the expected line; each semantic file produces exactly its marked errors and warnings; executed quadruples print the expected output |
 | `tools/difftest.py` | Random programs print the same when compiled by g++ and when their quadruples are executed |
 | `tools/fuzz.py` | Thousands of damaged programs cause no crash or sanitizer report |
 
