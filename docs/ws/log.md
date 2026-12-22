@@ -38,7 +38,7 @@ The defense notes of each task are in [study.md](study.md).
 ### S008 (2026-12-22): final sweep before hand-in
 - Audited against the brief and last semester's project: every requirement is covered. The GUI's WSL fallback works.
 - Syntax recovery fixed: a bad `case` hid every error up to the next `)`; `class A { int v }` swallowed its own `}`. Three `error` rules, `tests/invalid/14`. Known limit: after a missing `;`, an error in the very next statement stays hidden.
-- Internal references (ADR, REQ, `docs/` paths) removed from everything that ships; `make dist` now checks for them. The README is no longer in the zip; its build commands are at the top of the `Makefile`. `LANGUAGE.md`, `architecture.png` and `tests/ta/` were not asked for and are out too (31 test files there, 37 here); `difftest.py` and `fuzz.py` are in, because the report describes them.
+- Internal references (ADR, REQ, `docs/` paths) removed from everything that ships; `make dist` now checks for them. The README is no longer in the zip; its build commands are at the top of the `Makefile`. `LANGUAGE.md`, `architecture.png` and `tests/ta/` were not asked for and are out too (31 test files there, 37 here); `difftest.py` and `fuzz.py` are in, because the report describes them. The report lists names and IDs only, no work split (the brief does not ask for one).
 
 ### S007 (2026-12-22): report formatting
 - `tools/make_report.py`: content-fitted table widths, rows and code blocks kept together, landscape figure page, page numbers. `docs/Report.docx` rebuilt; test count corrected to 36.

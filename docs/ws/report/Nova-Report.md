@@ -2,14 +2,14 @@
 
 **CMP(N)403 Languages and Compilers, Cairo University, Fall 2026**
 
-**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple):
+**Team**
 
-| Name | ID | Feature (grammar, semantic checks, quadruples) |
-|---|---|---|
-| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Control flow and constants: `if`, loops, `switch`, initialization paths, labels, constant folding; test runner, fuzzer |
-| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: symbol table, lookup, calls, default arguments, unused warnings |
-| Mohamed Reda Mohamed Osman | 1220142 | Expressions, types, assignment: type rules, conversions, expression quadruples; quad VM, g++ differential test |
-| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes and syntax errors: inheritance, access control, `new`, error recovery and messages; GUI |
+| Name | ID |
+|---|---|
+| Yousef Mohamed Elessawy Elnaqieb | 1220300 |
+| Ahmed Sameh Salah Moselhi | 4230138 |
+| Mohamed Reda Mohamed Osman | 1220142 |
+| Mohamed Ashraf Mohamed Karamallah | 4230167 |
 
 ## 1. Project overview
 
