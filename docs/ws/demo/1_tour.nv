@@ -1,0 +1,19 @@
+// A working program: class, function, loop, switch, type conversion.
+class Counter {
+    int total = 0;
+    void add(int by = 1) { total += by; }
+}
+
+const int LIMIT = 4;
+Counter c = new Counter();
+
+for (int i = 0; i < LIMIT; i++) {
+    switch (i) {
+        case 0:  continue;
+        case 2:  c.add(10); break;
+        default: c.add();
+    }
+}
+
+float half = c.total / 2;      // int result converted to float
+print(c.total, half);

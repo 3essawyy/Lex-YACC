@@ -1,0 +1,11 @@
+// Correct grammar, wrong meaning.
+int n = 5;
+if (n) print(n);            // condition must be bool
+y = 3;                      // undeclared
+int k = 2.7;                // would lose precision
+break;                      // outside a loop or switch
+const int c = 1;
+c = 2;                      // assigning to a constant
+int unset;
+print(unset);               // never initialized
+int spare = 0;              // warning: unused

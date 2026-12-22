@@ -1,0 +1,6 @@
+// The else belongs to the NEAREST if, so this prints 2.
+bool a = true;
+bool b = false;
+if (a)
+    if (b) print(1);
+else print(2);

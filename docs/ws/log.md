@@ -35,6 +35,10 @@ The defense notes of each task are in [study.md](study.md).
 
 ## Sessions
 
+### S009 (2026-12-22): discussion prep
+- Zip checked: 31/31 tests, `difftest.py` and `fuzz.py` clean, g++-only build from `generated/` passes too.
+- Added to [study.md](study.md): problem and solution table, demo script; demo files in `demo/`.
+
 ### S008 (2026-12-22): final sweep before hand-in
 - Audited against the brief and last semester's project: every requirement is covered. The GUI's WSL fallback works.
 - Syntax recovery fixed: a bad `case` hid every error up to the next `)`; `class A { int v }` swallowed its own `}`. Three `error` rules, `tests/invalid/14`. Known limit: after a missing `;`, an error in the very next statement stays hidden.

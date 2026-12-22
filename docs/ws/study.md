@@ -367,6 +367,42 @@ Recovery: `int x = 1` / `x = 2;` / `int y = (3 + ;` reports line 1 "missing ';'"
 In `declareMembers`: `Access section = Access::Private;`. Then `p.x = 1` gives `'x' is private in class 'P'`. `make test` fails 4 tests that rely on public defaults, so they would need `public:`.
 </details>
 
+## Discussion: problem, how we solved it, where
+
+Say it in this order: **the problem, our fix, where it lives**.
+
+| Problem | How we solved it | Where |
+|---|---|---|
+| `int` matches both the keyword and the identifier pattern | longest match, then the earlier rule wins, so keywords come first | `lexer.l` |
+| Dangling `else` | `%precedence IFX` below `ELSE`: the parser shifts, `else` joins the nearest `if` | `parser.y`, the two `IF` rules |
+| Operator precedence and associativity | one nonterminal per level; left recursion is left associative, assignment recurses right | `parser.y`, expression rules |
+| Hidden grammar conflicts | `%expect 0` fails the build on any | `parser.y` |
+| `Point p;` and `p = 3;` both start with a name | the next token decides, so class names need no special lexer token | `parser.y` |
+| Calls and classes used before their definition | build a tree first; a first pass records every class and function | `semantic.cpp`, `run` |
+| Jumping to code not generated yet | quadruples use named labels, so no backpatching | `quads.cpp`, `label`, `place` |
+| One syntax error hiding the rest | `error` rules resynchronize at `;` `)` `}` | `parser.y` |
+| Missing `;` reported on the wrong line | if a `;` would fit and the bad token is on a later line, report the previous line | `parser.y`, `yyreport_syntax_error` |
+| One semantic mistake causing many messages | a bad expression gets type `<error>`, which is not reported again | `semantic.cpp`, `expression` |
+| Is a variable set on every path? | two sets, definite and possible, merged where paths join | `semantic.cpp`, `Flow`, `merge` |
+| Mixing `int` and `float` | only widening; the check marks `castTo`, the generator emits `ITOF` | `semantic.cpp`, `quads.cpp` |
+| `x + x++` reading the changed `x` | copy the left operand to a temporary first | `quads.cpp`, `protect` |
+| `switch` fall-through | all tests first, then the bodies in order; `break` jumps to the end | `quads.cpp`, `switchStatement` |
+| Which method runs for a subclass object | `CALLM` picks it from the object's real class at run time | `quads.cpp`, `call` |
+| How do we know the quadruples are right? | we run them: `quadvm.py`, and `difftest.py` compares with g++ | `tools/` |
+
+## Demo script (about 4 minutes)
+
+Run from the repo root in PowerShell. The files are in `docs/ws/demo/` (not in the zip, so bring the repo).
+
+| Step | Command | Point at |
+|---|---|---|
+| 1. A working program | `.\nova.exe docs\ws\demo\1_tour.nv` | symbol table, then quadruples: `ITOF`, `JZ`, `JMP`, `CALLM` |
+| 2. It really runs | `.\nova.exe --quads docs\ws\demo\1_tour.nv \| python tools\quadvm.py` | prints `12 6` |
+| 3. Dangling `else` | `.\nova.exe --quads docs\ws\demo\2_dangling_else.nv \| python tools\quadvm.py` | prints `2`, the inner `else` |
+| 4. Syntax errors | `.\nova.exe docs\ws\demo\3_syntax_errors.nv` | three errors in one run |
+| 5. Semantic errors | `.\nova.exe docs\ws\demo\4_semantic_errors.nv` | errors and warnings by line, no quadruples |
+| 6. GUI | `python gui\nova_gui.py` | paste the tour program |
+
 ## Nova vs the previous-semester implementation
 
 AI-written (2026-11-30), checked by running both compilers. Theirs: [`Compilers-Project.zip`](../source-of-truth/previous-semester/Compilers-Project.zip), Spring 2026, final version only, **no classes** in their brief. Reference only, never copy from it.

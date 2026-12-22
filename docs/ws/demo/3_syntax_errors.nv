@@ -1,0 +1,6 @@
+// Several syntax errors, all reported in one run.
+int x = 1
+x = 2;
+int y = (3 + ;
+while (x < ) { x = 1; }
+print(x);
