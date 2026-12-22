@@ -1,4 +1,4 @@
-// REQ-07 / REQ-08 / REQ-09: classes, fields, methods, objects, member access, constructors
+// classes, fields, methods, objects, member access, constructors
 class Point {
     int x;
     int y;

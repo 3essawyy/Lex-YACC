@@ -2,7 +2,7 @@
 
 **CMP(N)403 Languages and Compilers, Cairo University, Fall 2026**
 
-**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple; details in `docs/ws/study.md` in the repository):
+**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple):
 
 | Name | ID | Feature (grammar, semantic checks, quadruples) |
 |---|---|---|
@@ -283,7 +283,9 @@ The grammar has `error` productions so that parsing continues after a mistake an
 | Block | the closing `}` |
 | Class member | the next `;` |
 | Class header | the class body |
+| Class body | the closing `}` |
 | `if`, `while`, `for`, `switch` header | the closing `)` |
+| `switch` body (for example a bad `case`) | the closing `}` |
 
 Messages name what was found and, where bison knows it, what was expected:
 
@@ -342,7 +344,7 @@ float y = 2 + 1.5;      ITOF    2      -    $t1
 
 | Check | What it shows |
 |---|---|
-| `python3 tests/run_tests.py` (36 files) | Valid programs compile; each invalid file reports the expected line; each semantic file produces exactly its marked errors and warnings; executed quadruples print the expected output |
+| `python3 tests/run_tests.py` (37 files) | Valid programs compile; each invalid file reports the expected line; each semantic file produces exactly its marked errors and warnings; executed quadruples print the expected output |
 | `tools/difftest.py` | Random programs print the same when compiled by g++ and when their quadruples are executed |
 | `tools/fuzz.py` | Thousands of damaged programs cause no crash or sanitizer report |
 

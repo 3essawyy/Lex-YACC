@@ -1,4 +1,4 @@
-// REQ-06: functions: return types, parameters, default parameters, calls, recursion, print
+// functions: return types, parameters, default parameters, calls, recursion, print
 void hello() {
     print("hello");
     return;

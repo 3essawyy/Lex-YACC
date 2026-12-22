@@ -1,4 +1,4 @@
-// REQ-05: block structure, nested scopes, declarations at the start of blocks (and later)
+// block structure, nested scopes, declarations at the start of blocks (and later)
 int level = 0;
 
 {

@@ -1,4 +1,4 @@
-// ast.hpp - the syntax tree the parser builds (ADR-004).
+// ast.hpp - the syntax tree the parser builds.
 //
 // One node type for everything: `kind` says what it is, `kids` holds the
 // children in the order listed beside each kind (a missing optional child is

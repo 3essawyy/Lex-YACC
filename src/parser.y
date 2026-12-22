@@ -2,8 +2,8 @@
  * parser.y - Nova syntax analyzer (bison).
  *
  * Recognizes the language and builds the syntax tree (ast.hpp). The semantic
- * pass and the quadruple generator walk that tree afterwards (ADR-004).
- * Spec and the reasoning behind each rule: docs/ws/design/HLD.md.
+ * pass and the quadruple generator walk that tree afterwards.
+ * Language specification: LANGUAGE.md.
  */
 
 %code requires {
@@ -109,7 +109,7 @@ static Node *adopt(Node *n, Node *list) {
 %precedence IFX
 %precedence ELSE
 
-/* Any shift/reduce or reduce/reduce conflict fails the build (ADR-005). */
+/* Any shift/reduce or reduce/reduce conflict fails the build. */
 %expect 0
 
 %start program
@@ -201,6 +201,11 @@ class_decl
     | CLASS ID ':' ID '{' member_list '}'   /* single inheritance */
                                   { $$ = adopt(node(Kind::ClassDecl, @2.first_line), $6);
                                     $$->name = take($2); $$->text = take($4); }
+    | CLASS ID '{' member_list error '}'    /* recovery: junk before the closing brace */
+                                  { $$ = node(Kind::Empty, @1.first_line); std::free($2); yyerrok; }
+    | CLASS ID ':' ID '{' member_list error '}'
+                                  { $$ = node(Kind::Empty, @1.first_line);
+                                    std::free($2); std::free($4); yyerrok; }
     | CLASS error '{' member_list '}'       /* recovery: bad class header */
                                   { $$ = node(Kind::Empty, @1.first_line); yyerrok; }
     ;
@@ -261,13 +266,15 @@ stmt
     | RETURN ';'                  { $$ = node(Kind::Return, @1.first_line)->add(nullptr); }
     | RETURN expr ';'             { $$ = node(Kind::Return, @1.first_line)->add($2); }
     | PRINT '(' args_opt ')' ';'  { $$ = adopt(node(Kind::Print, @1.first_line), $3); }
-    /* ---- error recovery (REQ-14): resynchronize and keep parsing ---- */
+    /* ---- error recovery: resynchronize and keep parsing ---- */
     | error ';'                   { $$ = node(Kind::Empty, @1.first_line); yyerrok; }
     | IF '(' error ')' stmt %prec IFX
                                   { $$ = node(Kind::Empty, @1.first_line); yyerrok; }
     | WHILE '(' error ')' stmt    { $$ = node(Kind::Empty, @1.first_line); yyerrok; }
     | FOR '(' error ')' stmt      { $$ = node(Kind::Empty, @1.first_line); yyerrok; }
     | SWITCH '(' error ')' block  { $$ = node(Kind::Empty, @1.first_line); yyerrok; }
+    | SWITCH '(' expr ')' '{' error '}'     /* bad switch body, e.g. `case 1` without ':' */
+                                  { $$ = node(Kind::Empty, @1.first_line); yyerrok; }
     ;
 
 block

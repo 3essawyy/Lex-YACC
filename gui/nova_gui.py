@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nova compiler GUI (bonus, REQ-15): edit a program, compile it, and browse
+"""Nova compiler GUI (bonus): edit a program, compile it, and browse
 the quadruples, symbol table and errors. Uses only Python's standard library.
 
     python gui/nova_gui.py [source-file]

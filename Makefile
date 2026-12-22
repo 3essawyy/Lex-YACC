@@ -4,7 +4,7 @@
 #   make            build ./nova
 #   make run F=tests/run/04_classes.nv
 #   make test       run every file in tests/
-#   make dist       build dist/Nova-Phase2.zip (the hand-in)
+#   make dist       build dist/Nova-Phase2.zip (the hand-in)   [repo only]
 #   make clean
 
 BISON    ?= bison
@@ -32,8 +32,8 @@ $(GEN_PARSER) &: src/parser.y | $(BUILD)
 $(GEN_LEXER): src/lexer.l $(BUILD)/parser.tab.hpp | $(BUILD)
 	$(FLEX) -o $(GEN_LEXER) src/lexer.l
 
-# The generated scanner is C; compiling it with g++ is what lets Phase 2 use
-# std::string / std::vector in the grammar actions (ADR-002).
+# The generated scanner is C; compiling it with g++ is what lets the
+# grammar actions use std::string / std::vector.
 $(TARGET): $(GEN_PARSER) $(GEN_LEXER) $(wildcard src/*.cpp) $(wildcard src/*.hpp)
 	$(CXX) $(CXXFLAGS) -I$(BUILD) -Isrc -o $@ \
 		$(BUILD)/parser.tab.cpp $(GEN_LEXER) $(wildcard src/*.cpp)
@@ -44,6 +44,7 @@ run: $(TARGET)
 test: $(TARGET)
 	python3 tests/run_tests.py
 
+# dist-start: repo only, not copied into the zip
 # Submission zip: sources, GUI, tests and the report, plus the generated
 # parser/lexer so it also builds with only g++ (no flex/bison).
 # Only this phase's zip is replaced; other files in dist/ are left alone.
@@ -63,9 +64,13 @@ dist: $(TARGET)
 	find $(DIST_DIR) -name __pycache__ -prune -exec rm -rf {} +
 	sed -i 's#(docs/ws/design/HLD.md)#(LANGUAGE.md)#' $(DIST_DIR)/README.md
 	sed -i '/<!-- team-start/,/<!-- team-end -->/d' $(DIST_DIR)/README.md
+	sed -i -e '/repository only/d' -e 's/, `make dist`//' $(DIST_DIR)/README.md
+	sed -i -e '/^# dist-start/,/^# dist-end/d' -e '/repo only/d' -e 's/^\(.PHONY:.*\) dist/\1/' $(DIST_DIR)/Makefile
+	@! grep -rnIE 'ADR-|REQ-[0-9]|HLD\.md|docs/|source-of-truth' $(DIST_DIR) || { echo 'internal reference in the zip'; exit 1; }
 	cp $(GEN_PARSER) $(GEN_LEXER) $(DIST_DIR)/generated/
 	cd $(BUILD) && python3 -m zipfile -c ../dist/$(DIST_NAME).zip $(DIST_NAME)
 	@echo "created dist/$(DIST_NAME).zip"
+# dist-end
 
 clean:
 	rm -rf $(BUILD) $(TARGET) nova.exe

@@ -1,4 +1,4 @@
-// REQ-20: multiple declarations of the same variable
+// multiple declarations of the same variable
 int a = 1;
 int a = 2;                  // expect-error: redeclaration of 'a'
 float f(int n, int n) {     // expect-error: duplicate parameter 'n'

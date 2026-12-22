@@ -1,4 +1,4 @@
-// REQ-29: checks beyond the brief
+// checks beyond the brief
 break;                      // expect-error: 'break' is only allowed inside a loop or switch
 continue;                   // expect-error: 'continue' is only allowed inside a loop
 return;                     // expect-error: 'return' is only allowed inside a function

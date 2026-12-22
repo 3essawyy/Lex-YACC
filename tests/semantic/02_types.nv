@@ -1,4 +1,4 @@
-// REQ-21: improper use of variables regarding their type
+// improper use of variables regarding their type
 int i = 0;
 float x = 1.5;
 bool b = true;

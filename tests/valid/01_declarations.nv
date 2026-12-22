@@ -1,4 +1,4 @@
-// REQ-01: variable and constant declarations, all types, literals
+// variable and constant declarations, all types, literals
 int a;
 int b = 10, c, d = -3;
 float pi = 3.14159;

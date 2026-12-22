@@ -2,7 +2,7 @@
 
 Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall 2026.
 
-**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple; details in `docs/ws/study.md` in the repository):
+**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple):
 
 | Name | ID | Feature (grammar, semantic checks, quadruples) |
 |---|---|---|
@@ -11,7 +11,7 @@ Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall
 | Mohamed Reda Mohamed Osman | 1220142 | Expressions, types, assignment: type rules, conversions, expression quadruples; quad VM, g++ differential test |
 | Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes and syntax errors: inheritance, access control, `new`, error recovery and messages; GUI |
 
-Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/ws/design/HLD.md) (`docs/ws/design/HLD.md` in the repository).
+Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`LANGUAGE.md`](docs/ws/design/HLD.md).
 
 | Phase | Due | Status |
 |---|---|---|
@@ -30,7 +30,7 @@ git clone https://github.com/3essawyy/Lex-YACC && cd Lex-YACC
 # WSL / Linux (see docs/ws/guides.md for the full guide)
 sudo apt install -y flex bison g++ make python3
 make            # -> ./nova
-make test       # expect: 36/36 passed
+make test       # expect: 37/37 passed
 ./nova --tokens tests/run/04_classes.nv   # token stream, symbol table, quadruples
 python3 gui/nova_gui.py                   # the GUI (bonus)
 ```

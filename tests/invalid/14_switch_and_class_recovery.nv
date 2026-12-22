@@ -1,0 +1,12 @@
+// expect: syntax errors at lines 2 5 6 9 11 (a bad switch or class body must not hide later errors)
+class A { int v }
+class B : A { int w; }
+int b = 1;
+int c = ;
+class C : A { int w }
+switch (b) {
+    case 0: b = 5; break;
+    case 1 b = 2; break;
+}
+int d = ;
+print(b);

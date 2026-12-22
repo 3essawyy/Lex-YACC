@@ -10,8 +10,8 @@ The source of truth for status. Add new sessions at the top.
 - **Open for Phase 2 hand-in:**
   - Ask the friend which bonuses were credited, especially whether the pseudo-assembly counted.
   - Prepare one demo file per bonus and a 1-minute "why a syntax tree" answer (comparison in [study.md](study.md)).
-  - Not yet tried: the GUI's WSL fallback (used only without `nova.exe`); the highlighting by eye.
-- `dist/Nova-Phase2.zip` and `nova.exe` were rebuilt on 2026-12-21 and include the new warning.
+  - Not yet tried: the GUI's highlighting by eye.
+- `dist/Nova-Phase2.zip` and `nova.exe` were rebuilt on 2026-12-22 (S008). Phase 2 is due 2026-12-22, 11:59 pm.
 
 ## Tasks (all done)
 
@@ -35,8 +35,13 @@ The defense notes of each task are in [study.md](study.md).
 
 ## Sessions
 
+### S008 (2026-12-22): final sweep before hand-in
+- Audited against the brief and last semester's project: every requirement is covered. The GUI's WSL fallback works.
+- Syntax recovery fixed: a bad `case` hid every error up to the next `)`; `class A { int v }` swallowed its own `}`. Three `error` rules, `tests/invalid/14`. Known limit: after a missing `;`, an error in the very next statement stays hidden.
+- Internal references (ADR, REQ, `docs/` paths) removed from everything that ships; `make dist` now checks for them.
+
 ### S007 (2026-12-22): report formatting
-- `tools/make_report.py`: content-fitted table widths, rows and code blocks kept together, landscape figure page, page numbers. `docs/Report.docx` rebuilt; test count corrected to 36. The zip was not rebuilt (`make dist`).
+- `tools/make_report.py`: content-fitted table widths, rows and code blocks kept together, landscape figure page, page numbers. `docs/Report.docx` rebuilt; test count corrected to 36.
 - The single architecture figure is now two: `architecture.drawio` (compiler pipeline) and `build.drawio` (build), one report page each, with a colour legend.
 - `JMP` now puts its target in the Result column, as lecture 10's `goto` does (`quads.cpp`, `quadvm.py`, report). 36/36 tests, `difftest.py` and `fuzz.py` clean; `nova.exe` and the zip rebuilt.
 

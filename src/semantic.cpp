@@ -1,4 +1,4 @@
-// semantic.cpp - the semantic analyzer. Rules: docs/ws/decisions.md (ADR-006).
+// semantic.cpp - the semantic analyzer. Rules: report, sections 3 and 9.
 //
 // Two passes over the tree:
 //   1. declare every class, class member and function, so they can be used
@@ -750,7 +750,7 @@ private:
         return f->type;
     }
 
-    // number and types of the arguments (REQ-27)
+    // number and types of the arguments
     void arguments(Symbol *f, Node *e, size_t first, const std::string &what) {
         size_t given = e->kids.size() - first;
         size_t total = f->params.size();

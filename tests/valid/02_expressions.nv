@@ -1,4 +1,4 @@
-// REQ-02 / REQ-03: arithmetic, relational, logical, bitwise expressions and assignment
+// arithmetic, relational, logical, bitwise expressions and assignment
 int x = 7, y = 3, z;
 float f = 2.5;
 bool p, q = true;

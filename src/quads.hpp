@@ -1,5 +1,5 @@
-// quads.hpp - quadruple generation (REQ-13). The instruction set is listed in
-// docs/ws/decisions.md (ADR-007) and in the report.
+// quads.hpp - quadruple generation. The instruction set is listed in
+// the report, section 6.
 #ifndef NOVA_QUADS_HPP
 #define NOVA_QUADS_HPP
 

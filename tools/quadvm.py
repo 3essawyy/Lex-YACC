@@ -2,7 +2,7 @@
 """Executes the quadruples printed by `nova --quads`.
 
 Team test tool, not part of the compiler: running the quadruples and comparing
-what the program prints is how we check that they are correct (ADR-007).
+what the program prints is how we check that they are correct.
 
     ./nova --quads prog.nv | python3 tools/quadvm.py
 """

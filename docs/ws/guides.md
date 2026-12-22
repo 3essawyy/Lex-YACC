@@ -21,7 +21,7 @@ wsl ./nova tests/ta/test1.txt
 python tools/make_report.py   # Windows; only if the report .md changed
 make dist                     # WSL -> dist/Nova-Phase2.zip
 ```
-It holds `src/`, `generated/` (for a g++-only build), `tests/`, `gui/`, `tools/quadvm.py`, `Makefile`, `README.md` (teammates section stripped), `LANGUAGE.md`, `architecture.png` and `Nova-Report.docx` (from `docs/Report.docx`).
+It holds `src/`, `generated/` (for a g++-only build), `tests/`, `gui/`, `tools/quadvm.py`, `Makefile`, `README.md` (teammates section stripped; `make dist` fails if an internal reference such as an ADR or `docs/` path is left), `LANGUAGE.md`, `architecture.png` and `Nova-Report.docx` (from `docs/Report.docx`).
 
 Before handing in:
 1. Check team names and IDs in `README.md` and the report.
@@ -39,9 +39,9 @@ Before handing in:
 | IDs | Folder | Passes when |
 |---|---|---|
 | TC-001…007 | `valid/` (by REQ group) | compiles |
-| TC-020…030 | `invalid/` | errors on the lines named on line 1 |
+| TC-020…033 | `invalid/` | errors on the lines named on line 1 |
 | TC-040…045 | `semantic/` (REQ-20…29) | each marked error or warning appears on its line |
 | TC-050…053 | `run/` | executed quads print the `.out` file |
 | TC-101…106 | `ta/` | compiles; `test6` fails on line 7 |
 
-Also `tools/difftest.py` (random programs vs g++) and `tools/fuzz.py` (damaged input, sanitizers). Last full run 2026-12-21: 36/36.
+Also `tools/difftest.py` (random programs vs g++) and `tools/fuzz.py` (damaged input, sanitizers). Last full run 2026-12-22: 37/37.

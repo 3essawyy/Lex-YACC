@@ -1,4 +1,4 @@
-// REQ-04: if-then-else, while, do-while, repeat-until, for, switch, break, continue
+// if-then-else, while, do-while, repeat-until, for, switch, break, continue
 int i = 0, sum = 0;
 
 if (i == 0) sum = 1;                   // if without else, no braces

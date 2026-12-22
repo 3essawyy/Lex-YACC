@@ -1,14 +1,12 @@
-# Nova: high-level design
+# Nova: language specification
 
-The language specification: what the lexer and parser accept. Decisions behind it: [ADR-003](../decisions.md) (language), [ADR-004](../decisions.md) (AST), [ADR-006](../decisions.md) (semantic rules), [ADR-007](../decisions.md) (quadruples), [ADR-005](../decisions.md) (zero conflicts). Requirements: [REQ-requirements.md](../../source-of-truth/REQ-requirements.md).
-
-> Status: implemented (Phase 1 and 2, 0 conflicts). Change this file and `src/` together.
+What the lexer and parser accept, with the grammar and error handling.
 
 ## 1. Pipeline
 
 ![Nova architecture](architecture.png)
 
-Source: [architecture.drawio](architecture.drawio). Simplified view:
+Simplified view:
 
 ```mermaid
 flowchart LR
@@ -47,7 +45,7 @@ print("area:", r.area());
 
 **Program structure.** A program is a sequence of top-level items in any order: class declarations, function definitions, and statements (which include variable declarations). There is no required `main`.
 
-**Scopes.** Every `{ … }` block opens a nested scope. Declarations may appear anywhere in a block (C++ style); this is a superset of the brief's "declared at the beginning of blocks" (REQ-05). Scope rules (shadowing, lookup) are enforced in Phase 2.
+**Scopes.** Every `{ … }` block opens a nested scope. Declarations may appear anywhere in a block (C++ style); this is a superset of the brief's "declared at the beginning of blocks". Scope rules (shadowing, lookup) are enforced by the semantic pass.
 
 ## 3. Tokens
 
@@ -250,7 +248,7 @@ Same order as C, so `(i & 1) == 0` needs its parentheses exactly as in C.
 | Variable vs function | `int x = 1;` vs `int f() {…}` | Both start `type_spec ID`; `(` means function |
 | Field vs constructor | `Point p;` vs `Point(int a) {…}` in a class | ID followed by `(` is a constructor; ID followed by ID is a type |
 | Section vs modifier | `public:` vs `public int x;` | `:` after the keyword means a section |
-| Assignment target | `a = b` vs `a + b` | Left side is a `unary_expr` (ANSI C technique); checking that it really is assignable (a variable or `obj.field`) is a Phase 2 semantic check |
+| Assignment target | `a = b` vs `a + b` | Left side is a `unary_expr` (ANSI C technique); checking that it really is assignable (a variable or `obj.field`) is a semantic check |
 | `class A {…};` | trailing `;` | Parsed as an empty statement, so both `}` and `};` work |
 
 `%expect 0` in `parser.y` makes any new conflict fail the build.
@@ -264,9 +262,9 @@ The grammar is deliberately permissive where a context-free rule cannot decide. 
 - `break`/`continue` outside a loop/switch; a `return` that does not match the function; `this` outside a class.
 - Default parameters followed by non-default ones; `const` without an initializer.
 - Non-constant or duplicate `case` labels.
-- All REQ-20…REQ-27 checks (types, declarations, initialization, classes, members, arguments).
+- All type and declaration errors (types, declarations, initialization, classes, members, arguments).
 
-Typing, scoping and object rules: [ADR-006](../decisions.md) (summarized in the report).
+Typing, scoping and object rules: report, sections 3 and 7.
 
 ## 7. Not supported (by choice)
 
@@ -278,7 +276,7 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 
 **Syntax error messages.** `unexpected X, expecting Y (near 'tok')`; the expected list is shown only when it has at most 4 tokens. Bison notices an error only at the next token, often on the next line. When a `;` would have been accepted there, the token before can end a statement (not `;` `{` `}` `:` `else` `do` `repeat`), and the bad token is on a later line or is the end of input, the message is `missing ';' at end of line (before 'tok')`, on the previous token's line (`yyreport_syntax_error`, `parse.error custom`).
 
-**Syntax error recovery (REQ-14).** `error` productions let parsing continue:
+**Syntax error recovery.** `error` productions let parsing continue:
 
 | Rule | Resynchronizes at |
 |---|---|
@@ -286,7 +284,9 @@ Arrays, pointers, ternary `?:`, casts, the comma operator, nested functions or c
 | `block : '{' stmt_list error '}'` | closing `}` |
 | `member : error ';'` | next `;` |
 | `class_decl : CLASS error '{' member_list '}'` | class body |
+| `class_decl : CLASS ID '{' member_list error '}'` (also with a base class) | closing `}` |
 | `IF / WHILE / FOR / SWITCH '(' error ')'` | closing `)` |
+| `SWITCH '(' expr ')' '{' error '}'` | closing `}` |
 
 With any lexical or syntax error the semantic pass is skipped.
 
@@ -294,18 +294,16 @@ With any lexical or syntax error the semantic pass is skipped.
 
 | Requirement | Construct (section) | Own sample |
 |---|---|---|
-| REQ-01 variables, constants | `var_decl`, `CONST` (4.1) | `tests/valid/01_declarations.nv` |
-| REQ-02 expressions | 4.5 | `tests/valid/02_expressions.nv` |
-| REQ-03 assignment | `assign_expr` (4.5) | `tests/valid/02_expressions.nv` |
-| REQ-04 if/while/repeat/for/switch | 4.4 (+ do-while) | `tests/valid/03_control_flow.nv` |
-| REQ-05 nested scopes | `block` (4.4) | `tests/valid/04_scopes.nv` |
-| REQ-06 functions | `func_def`, default params (4.2) | `tests/valid/05_functions.nv` |
-| REQ-07 classes, fields, methods | `class_decl` (4.3) | `tests/valid/06_classes.nv` |
-| REQ-08 objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/06_classes.nv` |
-| REQ-09 constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/06_classes.nv` |
-| REQ-13, REQ-28 quadruples, conversions | [ADR-007](../decisions.md) | `tests/run/` |
-| REQ-14 syntax error handler | 8 | `tests/invalid/11_many_errors.nv`, `13_missing_semicolon_at_end.nv` |
-| REQ-10 lexical errors | 3.4 | `tests/invalid/03`, `04`, `05`, `12_char_literals.nv` |
-| REQ-12, REQ-20…27, REQ-29 symbol table and checks | [ADR-006](../decisions.md) | `tests/semantic/` |
-
-The TA discussion tests in `tests/ta/` are an extra sanity check (all 6 parse with the validated draft), not the spec.
+| Variables, constants | `var_decl`, `CONST` (4.1) | `tests/valid/01_declarations.nv` |
+| Expressions | 4.5 | `tests/valid/02_expressions.nv` |
+| Assignment | `assign_expr` (4.5) | `tests/valid/02_expressions.nv` |
+| if/while/repeat/for/switch | 4.4 (+ do-while) | `tests/valid/03_control_flow.nv` |
+| Nested scopes | `block` (4.4) | `tests/valid/04_scopes.nv` |
+| Functions | `func_def`, default params (4.2) | `tests/valid/05_functions.nv` |
+| Classes, fields, methods | `class_decl` (4.3) | `tests/valid/06_classes.nv` |
+| Objects, `.`, method calls | declarations + `postfix_expr` (4.3, 4.5) | `tests/valid/06_classes.nv` |
+| Constructors (bonus) | `ctor_def`, `NEW` (4.3, 4.5) | `tests/valid/06_classes.nv` |
+| Quadruples, conversions | report, sections 6 and 7 | `tests/run/` |
+| Syntax error handler | 8 | `tests/invalid/11_many_errors.nv`, `13_missing_semicolon_at_end.nv`, `14_switch_and_class_recovery.nv` |
+| Lexical errors | 3.4 | `tests/invalid/03`, `04`, `05`, `12_char_literals.nv` |
+| Symbol table and checks | report, sections 5 and 9 | `tests/semantic/` |

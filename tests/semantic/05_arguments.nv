@@ -1,4 +1,4 @@
-// REQ-27: number and types of arguments
+// number and types of arguments
 class Calc {
     int total;
     Calc(int start) { total = start; }

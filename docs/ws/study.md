@@ -30,7 +30,7 @@ A lexical or syntax error stops before step 3, because the tree has holes. A sem
 ### Build and run
 
 ```sh
-make && make test                  # WSL; 36 tests
+make && make test                  # WSL; 37 tests
 ./nova --tokens program.nv         # tokens, symbol table, quadruples
 ```
 
@@ -224,7 +224,7 @@ In `binaryOp`, before the `integerOnly` line:
 if (comparison && a == "string" && b == "string") return "bool";
 ```
 
-(`==` and `!=` have already returned by then.) The generator needs no change: `print(a < b)` gives `LT a b $t1`. `make test` stays 36/36.
+(`==` and `!=` have already returned by then.) The generator needs no change: `print(a < b)` gives `LT a b $t1`. `make test` stays 37/37.
 </details>
 
 ## Part 3: control flow and constants
@@ -301,7 +301,7 @@ Lexer: `"unless"  return UNLESS;` above `{ID}`. Parser: add `UNLESS "unless"` to
             ->add(unary(@1.first_line, Kind::Unary, "!", $3))->add($5)->add(nullptr); }
 ```
 
-No semantic or quad changes: it emits `NOT` then `JZ`. No conflicts, 36/36 still pass. In a real change, update HLD.md too.
+No semantic or quad changes: it emits `NOT` then `JZ`. No conflicts, 37/37 still pass. In a real change, update HLD.md too.
 </details>
 
 ## Part 4: classes and syntax errors
@@ -310,7 +310,7 @@ No semantic or quad changes: it emits `NOT` then `JZ`. No conflicts, 36/36 still
 - Grammar: `class_decl` … `ctor_def`, the `.` and `new` rules, every `error` rule, `yyreport_syntax_error`.
 - `semantic.cpp`: `declareClasses`, `declareMembers`, `declareField`, `declareMethod`, `sameSignature`, `declareCtor`, `classBody`, `canAccess`, `objectType`, `member`, `creation`.
 - `quads.cpp`: `describeClass`, `classCode`, `field`, `allDefaults`, `construct`, `creation`. Also `diag.cpp`.
-- Tests: `valid/06`, `semantic/04`, `run/04`, `invalid/06 07 08 09 11`. GUI: `gui/nova_gui.py`.
+- Tests: `valid/06`, `semantic/04`, `run/04`, `invalid/06 07 08 09 11 14`. GUI: `gui/nova_gui.py`.
 
 **Classes**
 1. Pass 1 adds all classes, checks base classes (unknown, circular), then declares members, base first.
@@ -323,7 +323,7 @@ No semantic or quad changes: it emits `NOT` then `JZ`. No conflicts, 36/36 still
 
 **Syntax errors**
 - `error` is a special token. On a bad token bison pops states until one can shift `error`, then discards input until parsing can go on; `yyerrok` turns messages back on.
-- Eight rules resynchronize at `;`, `)`, `{` or `}`.
+- Eleven rules resynchronize at `;`, `)`, `{` or `}`. The switch-body rule exists because otherwise a bad `case` pops back to `SWITCH '(' error ')'` and skips to the next `)`, hiding later errors; the class-body rules stop `class A { int v }` from swallowing its own `}`.
 - "missing `;`" is used only if a `;` would fit, the previous token can end a statement, and the bad token is on a later line or is end of input.
 
 **Example**
@@ -402,7 +402,7 @@ Built theirs with `bison`, `flex`, `gcc` in WSL (0 conflicts). Their result says
 | Classes | none | required by our brief |
 
 #### 2.3 Syntax errors
-- Theirs has about 100 `error` rules with hand-written messages; ours has 8 targeted rules plus bison's expected-token list, which stays accurate and keeps `%expect 0` meaningful.
+- Theirs has about 100 `error` rules with hand-written messages; ours has 11 targeted rules plus bison's expected-token list, which stays accurate and keeps `%expect 0` meaningful.
 - Missing `;`: theirs always blames the previous line. Ours does so only when a `;` would fit and that token can end a statement (their idea, improved; a stray `else` proved the need).
 
 ### 3. Phase 2

@@ -1,4 +1,4 @@
-// REQ-22: used before initialized, and unused variables
+// used before initialized, and unused variables
 int a;
 int b = a + 1;              // expect-error: 'a' is used before being initialized
 int c;

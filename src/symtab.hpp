@@ -1,4 +1,4 @@
-// symtab.hpp - the symbol table (REQ-12): a tree of scopes, each holding its
+// symtab.hpp - the symbol table: a tree of scopes, each holding its
 // symbols. Scopes are kept after they close, so the whole table can be shown.
 #ifndef NOVA_SYMTAB_HPP
 #define NOVA_SYMTAB_HPP
