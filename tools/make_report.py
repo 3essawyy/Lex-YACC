@@ -148,13 +148,14 @@ def set_page(section, landscape):
 
 
 def add_figures(document, figures, number):
-    """Figures on consecutive lines share one landscape page."""
+    """Figures on consecutive lines share one landscape section, a page each."""
     set_page(document.add_section(WD_SECTION.NEW_PAGE), landscape=True)
     for offset, (path, caption) in enumerate(figures):
         picture = document.add_paragraph()
         picture.alignment = WD_ALIGN_PARAGRAPH.CENTER
         picture.paragraph_format.keep_with_next = True
-        picture.add_run().add_picture(str(path), width=Cm(26.5 if len(figures) == 1 else 24))
+        picture.paragraph_format.page_break_before = offset > 0
+        picture.add_run().add_picture(str(path), width=Cm(26.5))
         label = document.add_paragraph(f"Figure {number + offset}. {caption}", style="Caption")
         label.alignment = WD_ALIGN_PARAGRAPH.CENTER
     set_page(document.add_section(WD_SECTION.NEW_PAGE), landscape=False)

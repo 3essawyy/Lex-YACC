@@ -37,7 +37,7 @@ The defense notes of each task are in [study.md](study.md).
 
 ### S007 (2026-12-22): report formatting
 - `tools/make_report.py`: content-fitted table widths, rows and code blocks kept together, landscape figure page, page numbers. `docs/Report.docx` rebuilt; test count corrected to 36. The zip was not rebuilt (`make dist`).
-- The single architecture figure is now two: `architecture.drawio` (compiler pipeline) and `build.drawio` (build), sharing one report page.
+- The single architecture figure is now two: `architecture.drawio` (compiler pipeline) and `build.drawio` (build), one report page each, with a colour legend.
 
 ### S006 (2026-12-21): new work split
 - [study.md](study.md) rewritten: shared base + four parts by language feature (ADR-009). Examples and exercise answers were run.
