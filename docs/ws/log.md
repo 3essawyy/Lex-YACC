@@ -35,6 +35,9 @@ The defense notes of each task are in [study.md](study.md).
 
 ## Sessions
 
+### S007 (2026-12-22): report formatting
+- `tools/make_report.py`: content-fitted table widths, rows and code blocks kept together, landscape figure page, page numbers. `docs/Report.docx` rebuilt; test count corrected to 36. The zip was not rebuilt (`make dist`).
+
 ### S006 (2026-12-21): new work split
 - [study.md](study.md) rewritten: shared base + four parts by language feature (ADR-009). Examples and exercise answers were run.
 - Team table updated in README and report; report and zip rebuilt.

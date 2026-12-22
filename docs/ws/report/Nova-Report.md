@@ -28,7 +28,7 @@ Nova is a small C/C++-style language with classes. The compiler reads a source f
 | Driver | `src/main.cpp` | Runs the stages and prints the results |
 | GUI (bonus) | `gui/nova_gui.py` | Editor with tables for quadruples, symbols and errors |
 
-![Architecture](../design/architecture.png)
+![Build and runtime architecture](../design/architecture.png)
 
 ## 2. Tools and technologies
 
@@ -290,7 +290,15 @@ Messages name what was found and, where bison knows it, what was expected:
 line 3: syntax error: missing ';' at end of line (before 'x')
 ```
 
-Bison notices a missing `;` only at the next token, usually on the next line. When a `;` would have fitted there and the token before could end a statement, the message says `missing ';'` and points at the line where the `;` belongs. Lexical errors are just as specific: `empty char literal`, `unterminated char literal`, `char literal holds more than one character`, `unterminated string`, `unterminated comment`, `integer literal out of range`, `unexpected character`. `nova --tokens` prints the token stream, to show what the lexer produced.
+Bison notices a missing `;` only at the next token, usually on the next line. When a `;` would have fitted there and the token before could end a statement, the message says `missing ';'` and points at the line where the `;` belongs.
+
+Lexical errors are just as specific:
+
+- `empty char literal`, `unterminated char literal`, `char literal holds more than one character`
+- `unterminated string`, `unterminated comment`
+- `integer literal out of range`, `unexpected character`
+
+`nova --tokens` prints the token stream, to show what the lexer produced.
 
 ## 9. Semantic checks
 
@@ -306,15 +314,23 @@ Bison notices a missing `;` only at the next token, usually on the next line. Wh
 | Variable that may be uninitialized on some path | warning |
 | Unused variable, constant, object or parameter; function never called (except `main`) | warning |
 
-**Beyond the brief (bonus):** modifying a constant; constant without a value; private member access; `break`, `continue`, `return`, `this` in the wrong place; assignment to something that is not a variable; `void` variables; wrong `return`; non-void function that can end without `return` (warning); unreachable code (warning); division by constant zero; duplicate or non-constant `case` labels; two `default` labels; default parameter order and constancy; undeclared or circular inheritance; override with a different signature; constructor name mismatch.
+**Beyond the brief (bonus):**
+
+- modifying a constant; constant without a value
+- private member access
+- `break`, `continue`, `return`, `this` in the wrong place; assignment to something that is not a variable
+- `void` variables; wrong `return`; non-void function that can end without `return` (warning)
+- unreachable code (warning); division by constant zero
+- duplicate or non-constant `case` labels; two `default` labels; default parameter order and constancy
+- undeclared or circular inheritance; override with a different signature; constructor name mismatch
 
 **Type conversion (bonus):** only widening is implicit (`char → int → float`), and each conversion appears as a quadruple:
 
 ```text
-float y = 2 + 1.5;      ITOF   2    -    $t1
-                        ADD    $t1  1.5  $t2
-                        DECL   float -   y
-                        ASSIGN $t2  -    y
+float y = 2 + 1.5;      ITOF    2      -    $t1
+                        ADD     $t1    1.5  $t2
+                        DECL    float  -    y
+                        ASSIGN  $t2    -    y
 ```
 
 ## 10. GUI (bonus)
@@ -325,7 +341,7 @@ float y = 2 + 1.5;      ITOF   2    -    $t1
 
 | Check | What it shows |
 |---|---|
-| `python3 tests/run_tests.py` (34 files) | Valid programs compile; each invalid file reports the expected line; each semantic file produces exactly its marked errors and warnings; executed quadruples print the expected output |
+| `python3 tests/run_tests.py` (36 files) | Valid programs compile; each invalid file reports the expected line; each semantic file produces exactly its marked errors and warnings; executed quadruples print the expected output |
 | `tools/difftest.py` | Random programs print the same when compiled by g++ and when their quadruples are executed |
 | `tools/fuzz.py` | Thousands of damaged programs cause no crash or sanitizer report |
 
