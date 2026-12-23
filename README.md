@@ -2,14 +2,7 @@
 
 Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall 2026.
 
-**Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple):
-
-| Name | Feature (grammar, semantic checks, quadruples) |
-|---|---|
-| Yousef Mohamed Elessawy Elnaqieb | Control flow and constants: `if`, loops, `switch`, initialization paths, labels, constant folding; test runner, fuzzer |
-| Ahmed Sameh Salah Moselhi | Declarations, scopes, functions: symbol table, lookup, calls, default arguments, unused warnings |
-| Mohamed Reda Mohamed Osman | Expressions, types, assignment: type rules, conversions, expression quadruples; quad VM, g++ differential test |
-| Mohamed Ashraf Mohamed Karamallah | Classes and syntax errors: inheritance, access control, `new`, error recovery and messages; GUI |
+**Team:** Yousef Mohamed Elessawy Elnaqieb, Ahmed Sameh Salah Moselhi, Mohamed Reda Mohamed Osman, Mohamed Ashraf Mohamed Karamallah.
 
 Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`HLD.md`](docs/ws/design/HLD.md).
 
