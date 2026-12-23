@@ -12,8 +12,6 @@ lex.yy.c
 
 # reference archives (contents extracted into tests/ and docs/source-of-truth/)
 *.zip
-# except the previous-semester implementation, kept for the team to read
-!docs/source-of-truth/previous-semester/*.zip
 
 # editors / OS
 .vscode/

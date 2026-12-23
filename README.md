@@ -4,12 +4,12 @@ Course project for **CMP(N)403 Languages and Compilers**, Cairo University, Fall
 
 **Team** (all four share the pipeline, lexer and parsing basics; each member owns one language feature from grammar rule to quadruple):
 
-| Name | ID | Feature (grammar, semantic checks, quadruples) |
-|---|---|---|
-| Yousef Mohamed Elessawy Elnaqieb | 1220300 | Control flow and constants: `if`, loops, `switch`, initialization paths, labels, constant folding; test runner, fuzzer |
-| Ahmed Sameh Salah Moselhi | 4230138 | Declarations, scopes, functions: symbol table, lookup, calls, default arguments, unused warnings |
-| Mohamed Reda Mohamed Osman | 1220142 | Expressions, types, assignment: type rules, conversions, expression quadruples; quad VM, g++ differential test |
-| Mohamed Ashraf Mohamed Karamallah | 4230167 | Classes and syntax errors: inheritance, access control, `new`, error recovery and messages; GUI |
+| Name | Feature (grammar, semantic checks, quadruples) |
+|---|---|
+| Yousef Mohamed Elessawy Elnaqieb | Control flow and constants: `if`, loops, `switch`, initialization paths, labels, constant folding; test runner, fuzzer |
+| Ahmed Sameh Salah Moselhi | Declarations, scopes, functions: symbol table, lookup, calls, default arguments, unused warnings |
+| Mohamed Reda Mohamed Osman | Expressions, types, assignment: type rules, conversions, expression quadruples; quad VM, g++ differential test |
+| Mohamed Ashraf Mohamed Karamallah | Classes and syntax errors: inheritance, access control, `new`, error recovery and messages; GUI |
 
 Nova is a C/C++-style language: variables and constants, expressions, all C control flow plus `repeat … until`, nested scopes, functions with default parameters, and classes (fields, methods, constructors, `this`, `public`/`private`, single inheritance, `new`, member access with `.`). The full specification (tokens, grammar, precedence) is in [`HLD.md`](docs/ws/design/HLD.md).
 
@@ -17,74 +17,6 @@ Nova is a C/C++-style language: variables and constants, expressions, all C cont
 |---|---|---|
 | Phase 1: lexer (`src/lexer.l`) + parser (`src/parser.y`) | Wed 2026-12-02 (week 11) | Done |
 | Phase 2: symbol table, quadruples, syntax error handler, semantic analyzer, document, GUI | Week 14 | Done |
-
-<!-- team-start: this section is for the team only; the README is not in the hand-in zip -->
-## 👋 Teammates: start here (first-time review guide)
-
-Welcome! Everything is built and tested. Your job is to **own and be able to defend your slice**, and to sanity-check it against last semester's project. Plan about 2 hours.
-
-### 1. Get it running (15 min)
-
-```sh
-git clone https://github.com/3essawyy/Lex-YACC && cd Lex-YACC
-# WSL / Linux (see docs/ws/guides.md for the full guide)
-sudo apt install -y flex bison g++ make python3
-make            # -> ./nova
-make test       # expect: 31/31 passed
-./nova --tokens tests/run/04_classes.nv   # token stream, symbol table, quadruples
-python3 gui/nova_gui.py                   # the GUI (bonus)
-```
-
-Two branches matter:
-
-| Branch | What | How to look at it |
-|---|---|---|
-| `main` | Phase 2 (everything) | default |
-| `phase1-submission` | The Phase 1 hand-in (lexer + parser only, plus error recovery and `--tokens`) | `git switch phase1-submission`, then `make && make test` (26/26), then `git switch main` |
-
-### 2. Study
-
-[docs/ws/study.md](docs/ws/study.md) has one **base** that all four learn, then one self-contained part each: its rules and functions, a traced example, likely TA questions and a "change this" exercise.
-
-| You | Your part |
-|---|---|
-| Ahmed | [1: declarations, scopes, functions](docs/ws/study.md#part-1-declarations-scopes-functions) |
-| Mohamed Reda | [2: expressions, types, assignment](docs/ws/study.md#part-2-expressions-types-assignment) |
-| Yousef | [3: control flow and constants](docs/ws/study.md#part-3-control-flow-and-constants) |
-| Mohamed Ashraf | [4: classes and syntax errors](docs/ws/study.md#part-4-classes-and-syntax-errors) |
-
-The language spec is [docs/ws/design/HLD.md](docs/ws/design/HLD.md) and the architecture diagram is [docs/ws/design/architecture.png](docs/ws/design/architecture.png).
-
-### 3. Review your bit (checklist)
-
-- [ ] Read the base, then your part with the code open. Can you explain each of your functions in two sentences?
-- [ ] Run your tests: `./nova tests/<folder>/<file>`. Add `--tokens`, `--symbols` or `--quads` to see each stage.
-- [ ] Try to break it: write 3 small programs in your area (one valid, one with a syntax error, one with a semantic error). If you find a bug, write it down with the program (don't fix it silently).
-- [ ] Do your "change this" exercise before opening the answer.
-- [ ] Read the decisions behind your area ([docs/ws/decisions.md](docs/ws/decisions.md)).
-
-### 4. Compare with last semester's work
-
-A friend's Spring 2026 project (full mark, lost some bonus marks; **their brief had no classes**) is in [docs/source-of-truth/previous-semester/Compilers-Project.zip](docs/source-of-truth/previous-semester/Compilers-Project.zip). The full comparison, topic by topic with which side we took and why, is at the end of [docs/ws/study.md](docs/ws/study.md).
-
-| You | Read these sections of the comparison | Look at these files in their zip |
-|---|---|---|
-| Yousef | 2.2 (statements), 3.1 Architecture, bug 2 in 3.2, 3.6 Tooling | `parser.y` (loop rules), `Source/Quadruple.c`, `makefile` |
-| Ahmed | 2.2 (functions, declarations), 3.3 Symbol table, 3.4 (initialization, unused), bugs 3 and 5 in 3.2 | `Include/SymbolTable.h`, `Source/SymbolTable.c`, `Source/Parameter.c` |
-| Mohamed Reda | 2.2 (precedence, assignment), bugs 1, 4, 6 in 3.2, 3.5 conversions | `parser.y` (expression rules), `Source/Quadruple.c` |
-| Mohamed Ashraf | 2.3 Syntax errors, 3.4 (classes), 3.5 (constructors, GUI) | `parser.y` (`error` rules), `Source/ErrorHandler.c`, `gui.py` |
-
-To run theirs yourself (WSL, in a separate folder): `unzip Compilers-Project.zip && cd Compilers-Project && mkdir -p exe && bison -d parser.y && flex lexer.l && gcc -w -IInclude parser.tab.c lex.yy.c Source/*.c -o exe/compiler -lm`, then `./exe/compiler prog.txt` (it writes `exe/quadruples.txt`). Their syntax differs: functions are `function int f(int a) { … }`, and `if`/`while` bodies need braces.
-
-> ⚠️ **Reference only. Never copy code from it.** Our design and code must stay our own; the comparison is for understanding and for defending our choices.
-
-### 5. Team rules
-
-- Work on `main`, commit messages `T-NNN: summary` or `docs: …`; keep `make` at **0 bison conflicts** and `make test` green before every commit.
-- A syntax change updates `docs/ws/design/HLD.md` in the same commit.
-- Tell Yousef before pushing anything that changes behaviour. Don't touch `phase1-submission` (it's the hand-in).
-- Questions or bugs: write them in the team chat with the file, the program you ran, and the output.
-<!-- team-end -->
 
 ## Tools
 
