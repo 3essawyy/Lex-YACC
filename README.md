@@ -30,7 +30,7 @@ git clone https://github.com/3essawyy/Lex-YACC && cd Lex-YACC
 # WSL / Linux (see docs/ws/guides.md for the full guide)
 sudo apt install -y flex bison g++ make python3
 make            # -> ./nova
-make test       # expect: 37/37 passed
+make test       # expect: 31/31 passed
 ./nova --tokens tests/run/04_classes.nv   # token stream, symbol table, quadruples
 python3 gui/nova_gui.py                   # the GUI (bonus)
 ```
@@ -173,7 +173,6 @@ print("sum:", p.sum());
 | `tests/invalid/` | Lexical and syntax errors; line 1 states the expected error | the stated error lines |
 | `tests/semantic/` | One file per semantic check; each line is marked with its expected error or warning | exactly those |
 | `tests/run/` | Programs with a `.out` file | their quadruples, executed, print it |
-| `tests/ta/` | Discussion test cases from the course | compile, except `test6.txt` (uses an uninitialized variable) |
 
 ```sh
 make test        # or: python3 tests/run_tests.py

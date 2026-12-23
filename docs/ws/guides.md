@@ -11,7 +11,7 @@ Forgot the WSL password: `wsl -u root passwd <user>`.
 From the repo root:
 ```sh
 wsl make                          # -> ./nova ; also: make test, make clean, make run F=file
-wsl ./nova tests/ta/test1.txt
+wsl ./nova tests/valid/07_full_program.nv
 ```
 `bison -d` and `flex` write to `build/`, then g++ compiles them with `src/*.cpp`. To debug a conflict: `bison -Wcounterexamples -o /tmp/p.cpp src/parser.y` (`-v` for the full automaton).
 
@@ -42,6 +42,5 @@ Before handing in:
 | TC-020…033 | `invalid/` | errors on the lines named on line 1 |
 | TC-040…045 | `semantic/` (REQ-20…29) | each marked error or warning appears on its line |
 | TC-050…053 | `run/` | executed quads print the `.out` file |
-| TC-101…106 | `ta/` | compiles; `test6` fails on line 7 |
 
-Also `tools/difftest.py` (random programs vs g++) and `tools/fuzz.py` (damaged input, sanitizers). Last full run 2026-12-22: 37/37.
+Also `tools/difftest.py` (random programs vs g++) and `tools/fuzz.py` (damaged input, sanitizers). Last full run 2026-12-23: 31/31.

@@ -30,7 +30,7 @@ A lexical or syntax error stops before step 3, because the tree has holes. A sem
 ### Build and run
 
 ```sh
-make && make test                  # WSL; 37 tests
+make && make test                  # WSL; 31 tests
 ./nova --tokens program.nv         # tokens, symbol table, quadruples
 ```
 
@@ -224,7 +224,7 @@ In `binaryOp`, before the `integerOnly` line:
 if (comparison && a == "string" && b == "string") return "bool";
 ```
 
-(`==` and `!=` have already returned by then.) The generator needs no change: `print(a < b)` gives `LT a b $t1`. `make test` stays 37/37.
+(`==` and `!=` have already returned by then.) The generator needs no change: `print(a < b)` gives `LT a b $t1`. `make test` stays 31/31.
 </details>
 
 ## Part 3: control flow and constants
@@ -301,7 +301,7 @@ Lexer: `"unless"  return UNLESS;` above `{ID}`. Parser: add `UNLESS "unless"` to
             ->add(unary(@1.first_line, Kind::Unary, "!", $3))->add($5)->add(nullptr); }
 ```
 
-No semantic or quad changes: it emits `NOT` then `JZ`. No conflicts, 37/37 still pass. In a real change, update HLD.md too.
+No semantic or quad changes: it emits `NOT` then `JZ`. No conflicts, 31/31 still pass. In a real change, update HLD.md too.
 </details>
 
 ## Part 4: classes and syntax errors

@@ -1,6 +1,6 @@
 # TA discussion notes (Spring 2026, from students of last semester)
 
-Source: `Discussion Test Cases - SP26.zip` → `Discussion Notes.docx` + `test1..6.txt` (now in [`tests/ta/`](../../tests/ta/)). These came from students, not directly from our TA.
+Source: `Discussion Test Cases - SP26.zip` → `Discussion Notes.docx` + `test1..6.txt` (removed from the repo on 2026-12-23). These came from students, not directly from our TA.
 
 ## The note (verbatim, lightly cleaned)
 > It's completely normal for not all test cases to pass, since there isn't a single fixed specification for the compiler. You might only be handling certain cases in the test file or only specific lines while leaving others unimplemented. Just be transparent with the TA about what your language supports, which cases you handle, and which ones you don't. If a test case fails during the discussion, whether because it's an edge case you didn't implement or because your language doesn't handle it, let the TA know, and if it was an edge case tell him why it happened and how you can adjust it in your code so that it is fixed. However, you will only lose marks if the failing test is a basic requirement that should have been handled.

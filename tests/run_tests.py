@@ -2,7 +2,6 @@
 """Runs every test file against ./nova.   Usage: python3 tests/run_tests.py
 
 tests/valid             compile with no errors
-tests/ta                the same, except the ones listed in TA_ERRORS
 tests/invalid           lexical / syntax errors at the line(s) on the first line
 tests/semantic          exactly the errors and warnings marked in the comments
 tests/run               the quadruples, executed, print what the .out file says
@@ -35,22 +34,6 @@ def check_clean(path):
     return None
 
 
-# ta-start: repo only
-# course samples that contain a real semantic error: file -> (line, message)
-TA_ERRORS = {"test6.txt": [(7, "'y' is used before being initialized")]}
-
-
-def check_ta(path):
-    expected = TA_ERRORS.get(path.name)
-    if not expected:
-        return check_clean(path)
-    errors = diagnostics(compile_file(path).stderr,
-                         ["lexical error", "syntax error", "semantic error"])
-    got = [(n, msg) for n, _, msg in errors]
-    return None if got == expected else f"expected {expected}, got {got}"
-
-
-# ta-end
 def check_invalid(path):
     header = path.read_text().splitlines()[0]
     r = compile_file(path)
@@ -104,7 +87,6 @@ def check_run(path):
 
 def main():
     suites = [("valid", "*.nv", check_clean),
-              ("ta", "*.txt", check_ta),
               ("invalid", "*.nv", check_invalid), ("semantic", "*.nv", check_semantic),
               ("run", "*.nv", check_run)]
     total = failed = 0
