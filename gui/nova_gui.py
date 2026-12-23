@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Nova compiler GUI (bonus): edit a program, compile it, and browse
-the quadruples, symbol table and errors. Uses only Python's standard library.
+the quadruples, symbol table and errors. Run executes the quadruples with the
+test interpreter tools/quadvm.py. Uses only Python's standard library.
 
     python gui/nova_gui.py [source-file]
 
 The GUI runs the real compiler: nova.exe (Windows build) or ./nova if present,
 otherwise ./nova through WSL.
 """
+import os
 import pathlib
 import re
 import subprocess
@@ -94,6 +96,16 @@ def compile_source(source):
     return run.returncode, quads, symbols, diagnostics, out + err
 
 
+def run_quads(listing):
+    """Executes a quadruple listing. Returns (exit code, printed text or error)."""
+    run = subprocess.run([sys.executable, str(ROOT / "tools" / "quadvm.py")],
+                         input=listing.encode("utf-8"), capture_output=True, timeout=20,
+                         env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    text = run.stdout if run.returncode == 0 else run.stderr
+    return run.returncode, text.decode("utf-8", errors="replace").replace("\r\n", "\n")
+
+
 class App:
     def __init__(self, root):
         self.root = root
@@ -104,7 +116,7 @@ class App:
         bar = ttk.Frame(root, padding=4)
         bar.pack(fill="x")
         for text, command in (("Open (Ctrl+O)", self.open), ("Save (Ctrl+S)", self.save),
-                              ("Compile (F5)", self.compile)):
+                              ("Compile (F5)", self.compile), ("Run (F6)", self.run)):
             ttk.Button(bar, text=text, command=command).pack(side="left", padx=2)
         self.status = ttk.Label(bar, text="Ready")
         self.status.pack(side="left", padx=12)
@@ -142,9 +154,14 @@ class App:
         self.errors.tag_configure("error", foreground="#a40000")
         self.errors.tag_configure("warning", foreground="#7a5c00")
         self.errors.bind("<<TreeviewSelect>>", self.goto_error)
+        output = ttk.Frame(self.tabs)
+        self.output = tk.Text(output, state="disabled", wrap="none", font=("Consolas", 11))
+        self.output.pack(fill="both", expand=True)
+        self.tabs.add(output, text="Output")
         panes.add(self.tabs, weight=3)
 
         root.bind("<F5>", lambda e: self.compile())
+        root.bind("<F6>", lambda e: self.run())
         root.bind("<Control-o>", lambda e: self.open())
         root.bind("<Control-s>", lambda e: self.save())
         self.set_text(SAMPLE)
@@ -231,16 +248,39 @@ class App:
         for row in rows:
             tree.insert("", "end", values=[str(v) for v in row], tags=tag(row))
 
+    def show_output(self, text):
+        self.output.config(state="normal")
+        self.output.delete("1.0", "end")
+        self.output.insert("1.0", text)
+        self.output.config(state="disabled")
+
+    def run(self):
+        """Compile, then execute the quadruples and show what the program prints."""
+        listing = self.compile()
+        if listing is None:
+            return
+        self.status.config(text="Running...")
+        self.root.update_idletasks()
+        try:
+            code, text = run_quads(listing)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            code, text = 1, str(e)
+        self.show_output(text or "(the program printed nothing)")
+        self.status.config(text="Program finished" if code == 0 else "Program stopped with an error")
+        self.tabs.select(3)
+
     def compile(self):
+        """Compile the editor's text. Returns the listing, or None if it has errors."""
+        self.show_output("")
         self.status.config(text="Compiling...")
         self.root.update_idletasks()
         try:
-            code, quads, symbols, diagnostics, _ = compile_source(
+            code, quads, symbols, diagnostics, listing = compile_source(
                 self.editor.get("1.0", "end-1c"))
         except (RuntimeError, OSError, subprocess.TimeoutExpired) as e:
             self.status.config(text="Could not run the compiler")
             messagebox.showerror("Compiler", str(e))
-            return
+            return None
         severity = lambda row: ("warning",) if row[1] == "warning" else ("error",)
         self.fill(self.quads, quads)
         self.fill(self.symbols, symbols)
@@ -256,9 +296,10 @@ class App:
         if code == 0:
             self.status.config(text=f"Compiled OK: {len(quads)} quadruples, {warnings} warnings")
             self.tabs.select(0)
-        else:
-            self.status.config(text=f"Failed: {errors} errors, {warnings} warnings")
-            self.tabs.select(2)
+            return listing
+        self.status.config(text=f"Failed: {errors} errors, {warnings} warnings")
+        self.tabs.select(2)
+        return None
 
     def goto_error(self, _event):
         selected = self.errors.selection()

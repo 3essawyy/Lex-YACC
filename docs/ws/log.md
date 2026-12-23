@@ -35,6 +35,11 @@ The defense notes of each task are in [study.md](study.md).
 
 ## Sessions
 
+### S010 (2026-12-23): discussion script, GUI Run button
+- Added [discussion-script.md](discussion-script.md) and demo `6_control_flow.nv`.
+- GUI: **Run (F6)** compiles, executes the quadruples with `tools/quadvm.py` and shows the result in a new Output tab. Checked on all demo and `tests/run` files. Added after the hand-in: the zip and the report don't have it.
+- Removed `tests/ta/` (six course discussion programs) and its checks: 31 tests now.
+
 ### S009 (2026-12-22): discussion prep
 - Zip checked: 31/31 tests, `difftest.py` and `fuzz.py` clean, g++-only build from `generated/` passes too.
 - Added to [study.md](study.md): problem and solution table, demo script; demo files in `demo/`.

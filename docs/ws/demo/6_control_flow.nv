@@ -1,0 +1,17 @@
+// Part 3: paths, switch fall-through, constants, continue.
+int x = 1;
+int r;
+if (x > 3) { r = 1; }
+print(r);                   // warning: only one path assigns r
+
+const int TWO = 1 + 1;
+switch (x) {
+    case 1:   print(10);    // no break: falls through
+    case TWO: print(20); break;
+    default:  print(30);
+}
+
+for (int i = 0; i < 3; i++) {
+    if (i == 1) continue;   // jumps to the step, so i++ still runs
+    print(i);
+}
