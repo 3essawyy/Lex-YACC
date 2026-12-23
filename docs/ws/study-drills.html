@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova study drills</title>
+<meta name="claude:search" content="Interactive study drills for a small compiler built with flex and bison. Step through while and if statements, the dangling else, and scopes, and test yourself with flashcards. Each step points to the code that handles it.">
+<style>
+:root{--page:#f7f8fa;--surface-1:#eef1f5;--surface-2:#fff;--bg-neutral:#eceff3;--bg-accent:#dbeafe;
+--border:#d8dde5;--border-strong:#b6bfcc;--border-accent:#2563eb;--text-primary:#111827;
+--text-secondary:#475569;--text-muted:#64748b;--text-danger:#b91c1c;--radius:8px;
+--font-mono:ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0f141b;--surface-1:#18202b;
+--surface-2:#131a23;--bg-neutral:#1b2430;--bg-accent:#1e3a5f;--border:#2b3644;--border-strong:#475569;
+--border-accent:#60a5fa;--text-primary:#e5e9f0;--text-secondary:#a8b3c3;--text-muted:#8b97a8;--text-danger:#f87171}}
+:root[data-theme="dark"]{--page:#0f141b;--surface-1:#18202b;--surface-2:#131a23;--bg-neutral:#1b2430;
+--bg-accent:#1e3a5f;--border:#2b3644;--border-strong:#475569;--border-accent:#60a5fa;--text-primary:#e5e9f0;
+--text-secondary:#a8b3c3;--text-muted:#8b97a8;--text-danger:#f87171}
+body{margin:0;background:var(--page);color:var(--text-primary);font-family:system-ui,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:32px 0 8px}h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 8px}.lead,.where{color:var(--text-secondary);font-size:14px}
+.where{font-family:var(--font-mono);font-size:12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+nav a{color:var(--text-primary);text-decoration:none;border:1px solid var(--border-strong);border-radius:var(--radius);padding:4px 10px;font-size:13px}
+article{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Nova study drills</h1>
+<p class="lead">Say your answer first, then press Next or Show answer.</p>
+<nav><a href="#flash">Flashcards</a><a href="#while">while loop</a><a href="#if">if / else</a><a href="#else">Dangling else</a><a href="#helpers">Shared helpers</a></nav>
+<section id="flash"><h2>Flashcards</h2>
+<article><h3>Problem, solution, where</h3><div id="w0"></div><template id="t0"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Flashcards: a problem the compiler had to solve; reveal how it was solved and where in the code.</h2>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button id="back">Back</button><button id="next">Next</button><span style="flex:1"></span><button id="rev">Show answer</button></div>
+<div style="border:0.5px solid var(--border);border-radius:12px;background:var(--surface-2);padding:1rem 1.25rem">
+<p id="n" style="font-size:12px;color:var(--text-muted);margin:0 0 4px"></p>
+<p id="q" style="font-size:18px;font-weight:500;margin:0"></p>
+<div id="a" aria-live="polite" style="margin-top:12px"></div></div>
+</template></article>
+</section>
+<section id="while"><h2>while loop</h2>
+<article><h3>Semantic check</h3><p class="where">semantic.cpp: condition 356, whileStatement 457</p><div id="w1"></div><template id="t1"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of how the analyzer checks a while loop: the code line, the tree node and the found type are highlighted at each step.</h2>
+<style>
+.nd rect{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1}
+.nd.on rect{fill:var(--bg-accent);stroke:var(--border-accent);stroke-width:2}
+.ln{font-family:var(--font-mono);font-size:13px;padding:3px 10px;border-left:3px solid transparent}
+.ln.on{background:var(--bg-accent);border-left-color:var(--border-accent)}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button id="good">x &lt; 3</button><button id="bad">x + 3</button>
+<span style="flex:1"></span>
+<button id="back">Back</button><button id="next">Next</button>
+</div>
+<div style="background:var(--surface-1);border-radius:var(--radius);padding:8px 0">
+<div class="ln" data-l="0">void whileStatement(Node *n) {</div>
+<div class="ln" data-l="1">&nbsp;&nbsp;condition(n-&gt;kids[0], "while");</div>
+<div class="ln" data-l="2">&nbsp;&nbsp;body(n-&gt;kids[1]);</div>
+<div class="ln" data-l="3">}</div>
+</div>
+<svg width="100%" viewBox="0 0 680 230" role="img"><title>Tree of the while loop</title><desc>While node with a condition and a body.</desc>
+<g stroke="var(--border-strong)" fill="none"><path d="M340 50L180 90M340 50L500 90M180 126L110 170M180 126L250 170M500 126V170"/></g>
+<g class="nd" id="w"><rect x="285" y="14" width="110" height="36" rx="8"/><text class="th" x="340" y="37" text-anchor="middle">While</text></g>
+<g class="nd" id="c"><rect x="115" y="90" width="130" height="36" rx="8"/><text class="th" id="ct" x="180" y="113" text-anchor="middle">x &lt; 3</text></g>
+<g class="nd" id="x"><rect x="70" y="170" width="80" height="36" rx="8"/><text class="th" x="110" y="193" text-anchor="middle">x</text></g>
+<g class="nd" id="t"><rect x="210" y="170" width="80" height="36" rx="8"/><text class="th" x="250" y="193" text-anchor="middle">3</text></g>
+<g class="nd" id="b"><rect x="435" y="90" width="130" height="36" rx="8"/><text class="th" x="500" y="113" text-anchor="middle">ExprStmt</text></g>
+<g class="nd" id="a"><rect x="435" y="170" width="130" height="36" rx="8"/><text class="th" x="500" y="193" text-anchor="middle">x = x + 1</text></g>
+<text class="ts" id="tx" x="110" y="224" text-anchor="middle"></text>
+<text class="ts" id="tt" x="250" y="224" text-anchor="middle"></text>
+<text class="ts" id="tc" x="105" y="113" text-anchor="end"></text>
+</svg>
+<div style="display:flex;gap:12px;align-items:stretch">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:8px 14px;font-size:13px;white-space:nowrap">Symbol table<br><span style="font-family:var(--font-mono)">x : int</span></div>
+<div id="msg" aria-live="polite" style="flex:1;border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+</div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+<article><h3>Quadruples</h3><p class="where">quads.cpp: whileStatement 175</p><div id="w2"></div><template id="t2"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of how the code generator turns a while loop into quadruples, and how those quadruples then run.</h2>
+<style>
+.ln{font-family:var(--font-mono);font-size:13px;padding:2px 10px;border-left:3px solid transparent;white-space:nowrap}
+.ln.on{background:var(--bg-accent);border-left-color:var(--border-accent)}
+.pane{background:var(--surface-1);border-radius:var(--radius);padding:8px 0;min-width:0}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button id="gen">Generate</button><button id="run">Run it</button>
+<span style="flex:1"></span>
+<button id="back">Back</button><button id="next">Next</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<div class="pane" id="code"></div>
+<div class="pane" id="quads"></div>
+</div>
+<div id="msg" aria-live="polite" style="margin-top:12px;border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+</section>
+<section id="if"><h2>if / else</h2>
+<article><h3>Parser builds the node</h3><div id="w3"></div><template id="t3"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of the if parser rule, with the file and line that handles each step.</h2>
+<style>
+.tk{font-family:var(--font-mono);font-size:13px;padding:6px 8px;border:0.5px solid var(--border);border-radius:var(--radius);text-align:center}
+.tk small{display:block;font-size:11px;color:var(--text-muted)}
+.tk.on{background:var(--bg-accent);border:2px solid var(--border-accent)}
+.nd rect{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1}
+.nd.on rect{fill:var(--bg-accent);stroke:var(--border-accent);stroke-width:2}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button id="we">With else</button><button id="ne">No else</button>
+<span style="flex:1"></span>
+<button id="back">Back</button><button id="next">Next</button>
+</div>
+<div style="background:var(--bg-accent);border-radius:var(--radius);padding:8px 14px;margin-bottom:12px;font-size:13px">
+ Where: <span id="where" style="font-family:var(--font-mono)"></span></div>
+<div id="toks" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<div id="act" style="font-family:var(--font-mono);font-size:13px;background:var(--surface-1);border-radius:var(--radius);padding:8px 12px;margin-top:12px;overflow-wrap:anywhere"></div>
+<svg width="100%" viewBox="0 0 680 150" role="img"><title>If node and its three children</title><desc>Condition, then branch and else branch.</desc>
+<g id="e0" stroke="var(--border-strong)" fill="none"><path d="M340 46L130 96"/></g>
+<g id="e1" stroke="var(--border-strong)" fill="none"><path d="M340 46V96"/></g>
+<g id="e2" stroke="var(--border-strong)" fill="none"><path d="M340 46L550 96"/></g>
+<g class="nd" id="n"><rect x="290" y="10" width="100" height="36" rx="8"/><text class="th" x="340" y="33" text-anchor="middle">If</text></g>
+<g class="nd" id="k0"><rect x="65" y="96" width="130" height="36" rx="8"/><text class="th" x="130" y="119" text-anchor="middle">x &lt; 3</text></g>
+<g class="nd" id="k1"><rect x="275" y="96" width="130" height="36" rx="8"/><text class="th" x="340" y="119" text-anchor="middle">x = 1</text></g>
+<g class="nd" id="k2"><rect x="485" y="96" width="130" height="36" rx="8"/><text class="th" id="t2" x="550" y="119" text-anchor="middle">x = 2</text></g>
+</svg>
+<div id="msg" aria-live="polite" style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+<article><h3>Semantic check</h3><div id="w4"></div><template id="t4"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of how the analyzer checks an if-else, with the file and line for each step and a failing case.</h2>
+<style>
+.nd rect{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1}
+.nd.on rect{fill:var(--bg-accent);stroke:var(--border-accent);stroke-width:2}
+.ln{font-family:var(--font-mono);font-size:13px;padding:2px 10px;border-left:3px solid transparent;overflow-wrap:anywhere}
+.ln.on{background:var(--bg-accent);border-left-color:var(--border-accent)}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button id="good">if (x &lt; 3)</button><button id="bad">if (x)</button>
+<span style="flex:1"></span>
+<button id="back">Back</button><button id="next">Next</button>
+</div>
+<div style="background:var(--bg-accent);border-radius:var(--radius);padding:8px 14px;margin-bottom:12px;font-size:13px">
+ Where: <span id="where" style="font-family:var(--font-mono)"></span></div>
+<div style="background:var(--surface-1);border-radius:var(--radius);padding:8px 0">
+<div class="ln" data-l="0">void ifStatement(Node *n) {</div>
+<div class="ln" data-l="1">&nbsp;&nbsp;condition(n-&gt;kids[0], "if");</div>
+<div class="ln" data-l="2">&nbsp;&nbsp;body(n-&gt;kids[1]);</div>
+<div class="ln" data-l="3">&nbsp;&nbsp;if (n-&gt;kids[2]) body(n-&gt;kids[2]);</div>
+<div class="ln" data-l="4">}</div>
+</div>
+<svg width="100%" viewBox="0 0 680 150" role="img"><title>If node with condition, then and else</title><desc>Three children of the If node.</desc>
+<g stroke="var(--border-strong)" fill="none"><path d="M340 46L130 96M340 46V96M340 46L550 96"/></g>
+<g class="nd" id="n"><rect x="290" y="10" width="100" height="36" rx="8"/><text class="th" x="340" y="33" text-anchor="middle">If</text></g>
+<g class="nd" id="k0"><rect x="65" y="96" width="130" height="36" rx="8"/><text class="th" id="ct" x="130" y="119" text-anchor="middle"></text></g>
+<g class="nd" id="k1"><rect x="275" y="96" width="130" height="36" rx="8"/><text class="th" x="340" y="119" text-anchor="middle">x = 1</text></g>
+<g class="nd" id="k2"><rect x="485" y="96" width="130" height="36" rx="8"/><text class="th" x="550" y="119" text-anchor="middle">x = 2</text></g>
+</svg>
+<div id="msg" aria-live="polite" style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+<article><h3>Quadruples</h3><div id="w5"></div><template id="t5"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of how an if-else becomes quadruples and which lines run when the condition is true or false, with code references.</h2>
+<style>
+.ln{font-family:var(--font-mono);font-size:13px;padding:2px 10px;border-left:3px solid transparent;white-space:nowrap}
+.ln.on{background:var(--bg-accent);border-left-color:var(--border-accent)}
+.pane{background:var(--surface-1);border-radius:var(--radius);padding:8px 0;min-width:0}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button id="g">Generate</button><button id="t">Run: true</button><button id="f">Run: false</button>
+<span style="flex:1"></span><button id="back">Back</button><button id="next">Next</button></div>
+<div style="background:var(--bg-accent);border-radius:var(--radius);padding:8px 14px;margin-bottom:12px;font-size:13px">
+ Where: <span id="where" style="font-family:var(--font-mono)"></span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<div class="pane" id="code"></div><div class="pane" id="quads"></div></div>
+<div id="msg" aria-live="polite" style="margin-top:12px;border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+</section>
+<section id="else"><h2>Dangling else</h2>
+<article><h3>Shift or reduce</h3><div id="w6"></div><template id="t6"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of the shift or reduce choice when the parser sees else after two nested ifs, and the three grammar lines that decide it.</h2>
+<style>
+.tk{font-family:var(--font-mono);font-size:13px;padding:5px 8px;border:0.5px solid var(--border-strong);border-radius:var(--radius);white-space:nowrap}
+.tk.on{background:var(--bg-accent);border:2px solid var(--border-accent)}
+.ln{font-family:var(--font-mono);font-size:13px;padding:3px 10px;border-left:3px solid transparent;overflow-wrap:anywhere}
+.ln.on{background:var(--bg-accent);border-left-color:var(--border-accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:13px;color:var(--text-secondary)}
+</style>
+<div class="row"><span style="flex:1;font-family:var(--font-mono)">if (a) if (b) x = 1; else x = 2;</span><button id="back">Back</button><button id="next">Next</button></div>
+<div class="row"><span style="width:64px">Stack</span><span id="stack" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="row"><span style="width:64px">Next</span><span id="look" style="display:flex;gap:6px"></span></div>
+<div style="background:var(--surface-1);border-radius:var(--radius);padding:8px 0">
+<div style="padding:0 13px;font-size:11px;color:var(--text-muted)">src/parser.y</div>
+<div class="ln" data-l="109">109&nbsp; %precedence IFX</div>
+<div class="ln" data-l="110">110&nbsp; %precedence ELSE</div>
+<div class="ln" data-l="251">251&nbsp; IF '(' expr ')' stmt %prec IFX</div>
+<div class="ln" data-l="253">253&nbsp; IF '(' expr ')' stmt ELSE stmt</div>
+</div>
+<div id="msg" aria-live="polite" style="margin-top:12px;border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+<article><h3>The tree that results</h3><div id="w7"></div><template id="t7"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of how the parser builds the tree for two nested ifs with one else, with the file and line for each step.</h2>
+<style>
+.tk{font-family:var(--font-mono);font-size:13px;padding:5px 8px;border:0.5px solid var(--border);border-radius:var(--radius);white-space:nowrap}
+.tk.on{background:var(--bg-accent);border:2px solid var(--border-accent)}
+.nd rect{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1}
+.nd.on rect{fill:var(--bg-accent);stroke:var(--border-accent);stroke-width:2}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button id="us">Our parser</button><button id="other">Other reading</button>
+<span style="flex:1"></span>
+<button id="back">Back</button><button id="next">Next</button>
+</div>
+<div style="background:var(--bg-accent);border-radius:var(--radius);padding:8px 14px;margin-bottom:12px;font-size:13px">
+ Where: <span id="where" style="font-family:var(--font-mono)"></span></div>
+<div id="toks" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<svg width="100%" viewBox="0 0 680 240" role="img"><title>Tree of two nested ifs</title><desc>Outer If with an inner If as its second child.</desc>
+<g stroke="var(--border-strong)" fill="none">
+<path id="o0" d="M340 46L130 90"/><path id="o1" d="M340 46V90"/><path id="o2" d="M340 46L550 90"/>
+<path id="p0" d="M340 126L200 180"/><path id="p1" d="M340 126V180"/><path id="p2" d="M340 126L480 180"/></g>
+<g class="nd" id="O"><rect x="280" y="10" width="120" height="36" rx="8"/><text class="th" x="340" y="33" text-anchor="middle">outer If</text></g>
+<g class="nd" id="A"><rect x="80" y="90" width="100" height="36" rx="8"/><text class="th" x="130" y="113" text-anchor="middle">a</text></g>
+<g class="nd" id="I"><rect x="280" y="90" width="120" height="36" rx="8"/><text class="th" x="340" y="113" text-anchor="middle">inner If</text></g>
+<g class="nd" id="C"><rect x="495" y="90" width="110" height="36" rx="8"/><text class="th" id="ct" x="550" y="113" text-anchor="middle"></text></g>
+<g class="nd" id="B"><rect x="150" y="180" width="100" height="36" rx="8"/><text class="th" x="200" y="203" text-anchor="middle">b</text></g>
+<g class="nd" id="X"><rect x="290" y="180" width="100" height="36" rx="8"/><text class="th" x="340" y="203" text-anchor="middle">x = 1</text></g>
+<g class="nd" id="Y"><rect x="430" y="180" width="100" height="36" rx="8"/><text class="th" id="yt" x="480" y="203" text-anchor="middle"></text></g>
+</svg>
+<div id="msg" aria-live="polite" style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+<article><h3>Build time or run time</h3><div id="w8"></div><template id="t8"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Two views: at build time bison uses the precedence lines to fill the parse table; at run time the parser only reads the table.</h2>
+<style>
+.bx{border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:8px 12px;font-size:13px;text-align:center;font-family:var(--font-mono)}
+.bx.hi{background:var(--bg-accent);border:2px solid var(--border-accent)}
+.ar{text-align:center;color:var(--text-secondary);font-size:13px;padding:4px 0}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px"><button id="bt">1. Build time (make)</button><button id="rt">2. Run time (nova)</button></div>
+<div id="v"></div>
+</template></article>
+<article><h3>What %prec IFX means</h3><div id="w9"></div><template id="t9"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">The parts of the no-else if rule; click a part to see its meaning.</h2>
+<div id="ln" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<div id="msg" aria-live="polite" style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">parser.y:251 &middot; click a part</p>
+</template></article>
+</section>
+<section id="helpers"><h2>Shared helpers</h2>
+<article><h3>body() and scopes</h3><div id="w10"></div><template id="t10"><style>
+:host{display:block;color:var(--text-primary);font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);
+border-radius:var(--radius);padding:5px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--border-accent)}
+svg{font-family:inherit;display:block}
+text.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+text.ts{font-size:12px;fill:var(--text-secondary)}
+</style><h2 class="sr-only">Step-through of the body helper opening a scope, declaring a variable and closing the scope, with code references.</h2>
+<style>
+.ln{font-family:var(--font-mono);font-size:13px;padding:2px 10px;border-left:3px solid transparent;overflow-wrap:anywhere}
+.ln.on{background:var(--bg-accent);border-left-color:var(--border-accent)}
+.pane{background:var(--surface-1);border-radius:var(--radius);padding:8px 0}
+.sc{border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 10px;margin:6px 10px;font-family:var(--font-mono);font-size:13px}
+</style>
+<div style="display:flex;gap:8px;margin-bottom:12px"><span style="flex:1"></span><button id="back">Back</button><button id="next">Next</button></div>
+<div style="background:var(--bg-accent);border-radius:var(--radius);padding:8px 14px;margin-bottom:12px;font-size:13px">
+ Where: <span id="where" style="font-family:var(--font-mono)"></span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<div class="pane" id="code"></div><div class="pane" id="tab"></div></div>
+<div id="msg" aria-live="polite" style="margin-top:12px;border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:14px"></div>
+<p id="pos" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
+</template></article>
+</section>
+</main>
+<script>
+function mount(n, run) {
+  const root = window.document.getElementById("w" + n).attachShadow({ mode: "open" });
+  root.appendChild(window.document.getElementById("t" + n).content.cloneNode(true));
+  run({
+    getElementById: id => root.querySelector("#" + id),
+    querySelectorAll: s => root.querySelectorAll(s),
+    createElement: t => window.document.createElement(t)
+  });
+}
+mount(0, function (document) {
+
+const C=[
+['Dangling else: which if gets the else?','%precedence IFX is below ELSE, so the parser shifts. The else joins the nearest if.','parser.y:109-110, 251'],
+['Why is a syntax tree built first?','A grammar action runs when a rule is reduced, not when the code runs. A while condition would be emitted before its loop label.','parser.y actions, quads.cpp:175'],
+['How are jumps to code not generated yet handled?','Named labels. We pick L1 and L2 first and place them later, so no backpatching.','quads.cpp:175'],
+['Why do if and while differ in their jumps?','Both use JZ to leave. while also has a JMP back to the top; if only jumps forward.','quads.cpp:154, 175'],
+['How does switch fall through?','All EQ and JNZ tests come first, then the bodies in order. break jumps to the end.','quads.cpp:207'],
+['How do you know a variable has a value?','Two sets: definite (every path) and possible (some path). Neither is an error, only possible is a warning.','semantic.cpp:20'],
+['Where is a non-bool condition rejected?','condition() works out the type and reports anything but bool.','semantic.cpp:356'],
+['How does keyword vs identifier work?','Longest match; on a tie the earlier rule wins, so keywords are listed first.','lexer.l:66, 113']];
+let i=0,open=false;
+const $=id=>document.getElementById(id);
+function draw(){
+const c=C[i];
+$('n').textContent='Card '+(i+1)+' of '+C.length+'. Say your answer out loud first.';
+$('q').textContent=c[0];
+$('a').innerHTML='';
+if(open){const p=document.createElement('p');p.textContent=c[1];p.style.margin='0 0 8px';
+const w=document.createElement('p');w.textContent=c[2];w.style.cssText='margin:0;font-family:var(--font-mono);font-size:13px;background:var(--bg-accent);border-radius:var(--radius);padding:6px 10px';
+$('a').append(p,w)}
+$('rev').textContent=open?'Hide answer':'Show answer';
+}
+$('rev').onclick=()=>{open=!open;draw()};
+$('next').onclick=()=>{i=(i+1)%C.length;open=false;draw()};
+$('back').onclick=()=>{i=(i+C.length-1)%C.length;open=false;draw()};
+draw();
+
+});
+mount(1, function (document) {
+
+let bad=false,i=0;
+const $=id=>document.getElementById(id);
+function steps(){
+const s=[
+{l:0,on:['w'],m:'The While node arrives. It has two children.'},
+{l:1,on:['c'],m:'Job 1: check the condition first.'},
+{l:1,on:['x'],tx:'int',m:'Look up x in the table: it is int.'},
+{l:1,on:['t'],tx:'int',tt:'int',m:'3 is a number: int.'},
+bad?{l:1,on:['c'],tx:'int',tt:'int',tc:'int',m:'int + int gives int.'}:{l:1,on:['c'],tx:'int',tt:'int',tc:'bool',m:'int < int gives bool.'},
+bad?{l:1,on:['c'],tx:'int',tt:'int',tc:'int',m:"Is it bool? No. Error: condition of 'while' must be bool, not int",err:1}:{l:1,on:['c'],tx:'int',tt:'int',tc:'bool',m:'Is it bool? Yes, so no error.'},
+{l:2,on:['b','a'],tx:'int',tt:'int',tc:bad?'int':'bool',m:'Job 2: check the body like any other statement.'+(bad?' It still gets checked, so you see all errors in one run.':'')},
+{l:3,on:['w'],tx:'int',tt:'int',tc:bad?'int':'bool',m:bad?'Done, with 1 error. No quadruples will be made.':'Done. The loop is valid.',err:bad?1:0}];
+return s}
+function draw(){
+const S=steps(),s=S[i];
+document.querySelectorAll('.ln').forEach(e=>e.classList.toggle('on',+e.dataset.l===s.l));
+['w','c','x','t','b','a'].forEach(k=>$(k).classList.toggle('on',s.on.includes(k)));
+['tx','tt','tc'].forEach(k=>$(k).textContent=s[k]?'type: '+s[k]:'');
+$('ct').textContent=bad?'x + 3':'x < 3';
+$('msg').textContent=s.m;
+$('msg').style.color=s.err?'var(--text-danger)':'var(--text-primary)';
+$('pos').textContent='Step '+(i+1)+' of '+S.length;
+$('good').setAttribute('aria-pressed',!bad);$('bad').setAttribute('aria-pressed',bad);
+$('good').style.background=bad?'':'var(--bg-accent)';$('bad').style.background=bad?'var(--bg-accent)':'';
+}
+$('next').onclick=()=>{i=Math.min(i+1,steps().length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+$('good').onclick=()=>{bad=false;i=0;draw()};
+$('bad').onclick=()=>{bad=true;i=0;draw()};
+draw();
+
+});
+mount(2, function (document) {
+
+const code=['top = label(), end = label();','place(top);','emit("JZ", value(cond), "", end);','loopBody(body, end, top);','emit("JMP", "", "", top);','place(end);'];
+const Q=['LABEL L1','LT x 3 $t1','JZ $t1 L2','ADD x 1 $t2','ASSIGN $t2 x','JMP L1','LABEL L2'];
+const G=[
+{c:0,n:0,m:'Pick two names first: L1 for the top of the loop, L2 for the exit. Nothing is written yet.'},
+{c:1,n:1,on:[0],m:'Write a marker: "L1 is here".'},
+{c:2,n:2,on:[1],m:'value(cond) runs first: it writes the x < 3 test and hands back the temporary $t1.'},
+{c:2,n:3,on:[2],m:'JZ means jump if zero: if $t1 is false, go to L2.'},
+{c:3,n:5,on:[3,4],m:'The body writes its own lines: add 1, then store into x.'},
+{c:4,n:6,on:[5],m:'Jump back to L1 to test again.'},
+{c:5,n:7,on:[6],m:'Mark the exit. JZ lands here.'}];
+const R=[{on:[0],x:0,m:'Start with x = 0.'}];
+let x=0;
+while(true){
+R.push({on:[1],x,m:x+' < 3 is '+(x<3)+'.'});
+if(x>=3){R.push({on:[2],x,m:'False, so JZ jumps to L2.'});R.push({on:[6],x,m:'Out of the loop with x = '+x+'.'});break}
+R.push({on:[2],x,m:'True, so JZ does nothing. Carry on down.'});
+x++;
+R.push({on:[3,4],x,m:'Body runs: x is now '+x+'.'});
+R.push({on:[5],x,m:'JMP goes back to L1.'});
+}
+let mode='g',i=0;
+const $=id=>document.getElementById(id);
+function row(t,on){return '<div class="ln'+(on?' on':'')+'">'+t.replace(/</g,'&lt;')+'</div>'}
+function draw(){
+const S=mode==='g'?G:R,s=S[i],n=mode==='g'?s.n:Q.length;
+$('code').innerHTML=code.map((t,k)=>row(t,mode==='g'&&k===s.c)).join('');
+$('quads').innerHTML=Q.map((t,k)=>k<n?row(t,(s.on||[]).includes(k)):row('&nbsp;',false).replace('&amp;','&')).join('');
+$('msg').textContent=s.m+(mode==='r'?'   (x = '+s.x+')':'');
+$('pos').textContent='Step '+(i+1)+' of '+S.length;
+$('gen').style.background=mode==='g'?'var(--bg-accent)':'';$('run').style.background=mode==='r'?'var(--bg-accent)':'';
+}
+$('next').onclick=()=>{i=Math.min(i+1,(mode==='g'?G:R).length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+$('gen').onclick=()=>{mode='g';i=0;draw()};
+$('run').onclick=()=>{mode='r';i=0;draw()};
+draw();
+
+});
+mount(3, function (document) {
+
+let els=true,i=0;
+const $=id=>document.getElementById(id);
+function data(){
+const t=[['if','$1'],['(','$2'],['x < 3','$3'],[')','$4'],['x = 1;','$5']];
+if(els)t.push(['else','$6'],['x = 2;','$7']);
+const rule=els?'parser.y:253':'parser.y:251';
+const s=[
+{on:[],v:0,w:rule+'  (the rule)',m:'The pieces of the rule, numbered left to right.'},
+{on:[0],v:0,w:els?'lexer.l:78-79  (words "if", "else")':'lexer.l:78  (word "if")',m:'The lexer recognises the keyword and hands the parser a token.'},
+{on:[0],v:1,n:1,a:1,w:rule+'  ·  node kind: ast.hpp:28',m:'Make an empty If node.'},
+{on:[2],v:2,k:0,w:rule+'  ·  add(): ast.hpp:73',m:'First child: the condition.'},
+{on:[4],v:3,k:1,w:rule,m:'Second child: what runs when true.'},
+els?{on:[6],v:4,k:2,w:rule,m:'Third child: what runs when false.'}
+:{on:[],v:4,k:2,w:rule+'  ·  ->add(nullptr)',m:'No else, so the third slot is empty. Later code asks: is kids[2] empty?'},
+{on:els?[5]:[],v:4,w:'parser.y:109-110  (%prec IFX)',m:'Dangling else: in "if (a) if (b) x; else y;" the else joins the nearest if.'}];
+return{t,s}}
+function draw(){
+const{t,s}=data(),c=s[i];
+$('toks').innerHTML=t.map((p,k)=>'<div class="tk'+(c.on.includes(k)?' on':'')+'">'+p[0].replace('<','&lt;')+'<small>'+p[1]+'</small></div>').join('');
+const parts=['node(Kind::If, line)','->add($3)','->add($5)',els?'->add($7)':'->add(nullptr)'];
+$('act').textContent=c.v?'$$ = '+parts.slice(0,c.v).join('')+';':'$$ = ...';
+$('n').style.display=c.v?'':'none';
+[0,1,2].forEach(k=>{const v=c.v>=k+2;$('k'+k).style.display=v?'':'none';$('e'+k).style.display=v?'':'none';$('k'+k).classList.toggle('on',c.k===k)});
+$('n').classList.toggle('on',!!c.n);
+$('t2').textContent=els?'x = 2':'nullptr';
+$('where').textContent=c.w;
+$('msg').textContent=c.m;
+$('pos').textContent='Step '+(i+1)+' of '+s.length;
+$('we').style.background=els?'var(--bg-accent)':'';$('ne').style.background=els?'':'var(--bg-accent)';
+}
+$('next').onclick=()=>{i=Math.min(i+1,data().s.length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+$('we').onclick=()=>{els=true;i=0;draw()};
+$('ne').onclick=()=>{els=false;i=0;draw()};
+draw();
+
+});
+mount(4, function (document) {
+
+let bad=false,i=0;
+const $=id=>document.getElementById(id);
+function steps(){return[
+{l:0,on:'n',w:'semantic.cpp:437  ifStatement',m:'The walker sees an If node and calls this function.'},
+{l:1,on:'k0',w:'semantic.cpp:356-357  condition()',m:bad?'Work out the type of x: int.':'Work out the type of x < 3: bool.'},
+{l:1,on:'k0',err:bad,w:'semantic.cpp:358-359',m:bad?"Not bool. Error: condition of 'if' must be bool, not int":'It is bool, so no error.'},
+{l:2,on:'k1',w:'semantic.cpp:440',m:'Check the true part like any statement.'+(bad?' Checking continues after an error.':'')},
+{l:3,on:'k2',w:'semantic.cpp:443',m:'Check the else part, only if there is one.'},
+{l:4,on:'n',err:bad,w:'semantic.cpp:439-444  (flow tracking, skipped here)',m:bad?'Done, with 1 error, so no quadruples will be made.':'Done. The if is valid.'}]}
+function draw(){
+const S=steps(),s=S[i];
+document.querySelectorAll('.ln').forEach(e=>e.classList.toggle('on',+e.dataset.l===s.l));
+['n','k0','k1','k2'].forEach(k=>$(k).classList.toggle('on',s.on===k));
+$('ct').textContent=bad?'x':'x < 3';
+$('where').textContent=s.w;$('msg').textContent=s.m;
+$('msg').style.color=s.err?'var(--text-danger)':'var(--text-primary)';
+$('pos').textContent='Step '+(i+1)+' of '+S.length;
+$('good').style.background=bad?'':'var(--bg-accent)';$('bad').style.background=bad?'var(--bg-accent)':'';
+}
+$('next').onclick=()=>{i=Math.min(i+1,steps().length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+$('good').onclick=()=>{bad=false;i=0;draw()};
+$('bad').onclick=()=>{bad=true;i=0;draw()};
+draw();
+
+});
+mount(5, function (document) {
+
+const code=['if (x &lt; 3)','&nbsp;&nbsp;x = 1;','else','&nbsp;&nbsp;x = 2;'];
+const Q=['LT x 3 $t1','JZ $t1 L1','ASSIGN 1 x','JMP L2','LABEL L1','ASSIGN 2 x','LABEL L2'];
+const M={
+g:[
+{n:2,on:[0,1],c:0,w:'quads.cpp:155-156',m:'Test the condition. JZ: if it is false, jump to L1, where the else part starts.'},
+{n:3,on:[2],c:1,w:'quads.cpp:157',m:'Write the true part.'},
+{n:4,on:[3],c:2,w:'quads.cpp:159-160',m:'JMP to L2, so the true part does not fall into the else part.'},
+{n:5,on:[4],c:2,w:'quads.cpp:161',m:'Mark L1: the else part starts here.'},
+{n:6,on:[5],c:3,w:'quads.cpp:162',m:'Write the else part.'},
+{n:7,on:[6],c:-1,w:'quads.cpp:163',m:'Mark L2: the end of the whole if.'}],
+t:[
+{on:[0,1],m:'x = 1, so x < 3 is true. JZ does not jump.'},
+{on:[2],m:'The true part runs.'},
+{on:[3],m:'JMP skips over the else part.'},
+{on:[6],m:'Arrive at L2. Done.'}],
+f:[
+{on:[0,1],m:'x = 5, so x < 3 is false. JZ jumps to L1.'},
+{on:[4],m:'Land at L1, having skipped the true part.'},
+{on:[5],m:'The else part runs.'},
+{on:[6],m:'Carry on past L2. Done.'}]};
+let k='g',i=0;
+const $=id=>document.getElementById(id);
+const row=(t,on,off)=>'<div class="ln'+(on?' on':'')+'"'+(off?' style="color:var(--text-muted)"':'')+'>'+t+'</div>';
+function draw(){
+const S=M[k],s=S[i],n=k==='g'?s.n:7;
+$('code').innerHTML=code.map((t,j)=>row(t,k==='g'&&j===s.c)).join('');
+$('quads').innerHTML=Q.map((t,j)=>j<n?row(t,s.on.includes(j)):row('&nbsp;')).join('');
+$('where').textContent=k==='g'?s.w+'  (ifStatement)':'quads.cpp:154-167  (what these lines do when executed)';
+$('msg').textContent=s.m;
+$('pos').textContent='Step '+(i+1)+' of '+S.length;
+['g','t','f'].forEach(x=>$(x).style.background=x===k?'var(--bg-accent)':'');
+}
+$('next').onclick=()=>{i=Math.min(i+1,M[k].length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+['g','t','f'].forEach(x=>$(x).onclick=()=>{k=x;i=0;draw()});
+draw();
+
+});
+mount(6, function (document) {
+
+const a=['if (a)','if (b)','stmt'];
+const S=[
+{s:a,n:'else',h:[],l:[],m:'The inner body x = 1 is done, and the next token is else.'},
+{s:a,n:'else',h:[1,2],l:[251],m:'Choice A, reduce: close "if (b) stmt" now (line 251). The else would then belong to the outer if.'},
+{s:a,n:'else',h:['n'],l:[253],m:'Choice B, shift: push else and keep going (line 253). The else then belongs to the inner if.'},
+{s:a,n:'else',h:[],l:[109,110],m:'Lines 109-110 rank the two. Listed later means higher, so ELSE beats IFX.'},
+{s:a,n:'else',h:[],l:[251,109],m:'%prec IFX gives the reduce in line 251 that low rank.'},
+{s:['if (a)','if (b)','stmt','else'],n:'x = 2;',h:[3],l:[253],m:'ELSE ranks higher, so the parser shifts. The else joins the nearest if.'},
+{s:a,n:'else',h:[],l:[109,110,251],m:'Without these lines bison would report a shift/reduce conflict. Our %expect 0 would then fail the build.'}];
+let i=0;
+const $=id=>document.getElementById(id);
+function chip(t,on){return '<span class="tk'+(on?' on':'')+'">'+t+'</span>'}
+function draw(){
+const c=S[i];
+$('stack').innerHTML=c.s.map((t,k)=>chip(t,c.h.includes(k))).join('');
+$('look').innerHTML=chip(c.n,c.h.includes('n'));
+document.querySelectorAll('.ln').forEach(e=>e.classList.toggle('on',c.l.includes(+e.dataset.l)));
+$('msg').textContent=c.m;
+$('pos').textContent='Step '+(i+1)+' of '+S.length;
+}
+$('next').onclick=()=>{i=Math.min(i+1,S.length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+draw();
+
+});
+mount(7, function (document) {
+
+let us=true,i=0;
+const $=id=>document.getElementById(id);
+const T=['if (a)','if (b)','x = 1;','else','x = 2;'];
+const inner=['I','B','X','Y','p0','p1','p2'],all=[...inner,'O','A','C','o0','o1','o2'];
+function steps(){
+if(us)return[
+{t:[0],v:[],w:'parser.y:251-254  (both if rules)',m:'The outer if starts. Nothing is built yet: the parser has not seen a whole rule.'},
+{t:[1,2],v:[],w:'parser.y:251-254',m:'The inner if and its body x = 1 are read. Still waiting.'},
+{t:[3],v:[],w:'parser.y:109-110 and 251  (%prec IFX)',m:'else is next. The parser shifts it, so it stays with the inner if.'},
+{t:[1,2,3,4],v:inner,on:['I','Y'],w:'parser.y:253  (if with else)',m:'The inner if is complete, so its node is built first: b, x = 1, x = 2.'},
+{t:[0,1,2,3,4],v:all,on:['O','C'],w:'parser.y:251  (if without else)',m:'Now the outer if completes. Its body is the whole inner If, and its else slot is empty.'}];
+return[
+{t:[0,1,2,3,4],v:all,on:['C'],w:'not in our grammar',m:'If the else went to the outer if, x = 2 would hang under the outer node.'},
+{t:[3,4],v:all,on:['C','Y'],w:'parser.y:109-110 prevent this',m:'Then x = 2 would run when a is false. In ours, it runs when a is true and b is false.'}]}
+function draw(){
+const S=steps(),s=S[i];
+$('toks').innerHTML=T.map((p,k)=>'<span class="tk'+(s.t.includes(k)?' on':'')+'">'+p+'</span>').join('');
+all.forEach(k=>{$(k).style.display=s.v.includes(k)?'':'none';if($(k).classList.contains('nd'))$(k).classList.toggle('on',(s.on||[]).includes(k))});
+$('ct').textContent=us?'nullptr':'x = 2';$('yt').textContent=us?'x = 2':'nullptr';
+$('where').textContent=s.w;$('msg').textContent=s.m;
+$('pos').textContent='Step '+(i+1)+' of '+S.length;
+$('us').style.background=us?'var(--bg-accent)':'';$('other').style.background=us?'':'var(--bg-accent)';
+}
+$('next').onclick=()=>{i=Math.min(i+1,steps().length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+$('us').onclick=()=>{us=true;i=0;draw()};
+$('other').onclick=()=>{us=false;i=0;draw()};
+draw();
+
+});
+mount(8, function (document) {
+
+const $=id=>document.getElementById(id);
+const b=(t,h)=>'<div class="bx'+(h?' hi':'')+'">'+t+'</div>';
+const a=t=>'<div class="ar">&#8595; '+t+'</div>';
+const views={
+bt:b('parser.y:251-254 (rules) + parser.y:109-110, %prec IFX (ranking)',1)+a('bison reads both')+
+b('conflict found: on "else", shift or reduce?')+a('ranking says ELSE is higher')+
+b('parse table:  after "IF ( expr ) stmt", on else &rarr; SHIFT',1)+a('written into the generated parser')+b('the nova program'),
+rt:b('next token: else')+a('yyparse() looks up (current state, else)')+b('table says: SHIFT',1)+a('no rules or rankings are consulted')+
+b('continue with x = 2')+a('whole rule seen')+b('run the action at parser.y:254',1)};
+function show(k){$('v').innerHTML=views[k];$('bt').style.background=k==='bt'?'var(--bg-accent)':'';$('rt').style.background=k==='rt'?'var(--bg-accent)':'';}
+$('bt').onclick=()=>show('bt');$('rt').onclick=()=>show('rt');
+show('bt');
+
+});
+mount(9, function (document) {
+
+const P=[['|','"or": another way to make a stmt.'],["IF '(' expr ')' stmt",'The pattern: an if with a condition and a body, and nothing after it.'],['%prec IFX','Not part of the pattern. It matches no input. It only says: give this rule the rank of IFX.']];
+const ln=document.getElementById('ln'),msg=document.getElementById('msg');
+function pick(k){msg.textContent=P[k][1];[...ln.children].forEach((b,n)=>b.style.background=n===k?'var(--bg-accent)':'')}
+P.forEach((p,k)=>{const b=document.createElement('button');b.textContent=p[0];b.style.fontFamily='var(--font-mono)';b.onclick=()=>pick(k);ln.appendChild(b)});
+pick(2);
+
+});
+mount(10, function (document) {
+
+const code=['int x = 5;','if (x &lt; 3) {','&nbsp;&nbsp;int y = 1;','}','y = 2;'];
+const S=[
+{l:0,g:1,b:0,w:'semantic.cpp:399  declaration()',m:'x goes into the outer scope.'},
+{l:1,g:1,b:0,w:'semantic.cpp:356  condition()',m:'condition: x < 3 is bool, fine. It opens no scope.'},
+{l:1,g:1,b:1,w:'semantic.cpp:350  table.open',m:'body: open a new, empty scope.'},
+{l:2,g:1,b:1,y:1,w:'semantic.cpp:351-352  statements',m:'y goes into the inner scope only.'},
+{l:3,g:1,b:0,w:'semantic.cpp:353  table.close',m:'body ends: close the scope. y is no longer visible.'},
+{l:4,g:1,b:0,err:1,w:'semantic.cpp  (name lookup)',m:'y is not found, so this is an "undeclared" error.'}];
+let i=0;
+const $=id=>document.getElementById(id);
+function draw(){
+const s=S[i];
+$('code').innerHTML=code.map((t,k)=>'<div class="ln'+(k===s.l?' on':'')+'">'+t+'</div>').join('');
+$('tab').innerHTML='<div class="sc">outer scope<br>x : int'+(s.b?'<div class="sc" style="margin:6px 0 0">block scope<br>'+(s.y?'y : int':'&nbsp;')+'</div>':'')+'</div>';
+$('where').textContent=s.w;$('msg').textContent=s.m;
+$('msg').style.color=s.err?'var(--text-danger)':'var(--text-primary)';
+$('pos').textContent='Step '+(i+1)+' of '+S.length;
+}
+$('next').onclick=()=>{i=Math.min(i+1,S.length-1);draw()};
+$('back').onclick=()=>{i=Math.max(i-1,0);draw()};
+draw();
+
+});
+</script>
+</body>
+</html>

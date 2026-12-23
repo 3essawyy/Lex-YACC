@@ -1,0 +1,8 @@
+// Declaring the same name twice.
+int x = 5;
+int x = 9;          // error: same scope
+{
+    float x = 2.5;  // allowed: inner scope hides the outer x
+    print(x);
+}
+print(x);
